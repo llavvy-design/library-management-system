@@ -80,7 +80,7 @@ const books = [
   },
   {
     title: "Weep Not, Child",
-    author: "NgÅ©gÄ© wa Thiong'o",
+    author: "Ngũgĩ wa Thiong'o",
     isbn: "9789966460011",
     totalCopies: 8,
     availableCopies: 5,
@@ -88,7 +88,7 @@ const books = [
   },
   {
     title: "The River Between",
-    author: "NgÅ©gÄ© wa Thiong'o",
+    author: "Ngũgĩ wa Thiong'o",
     isbn: "9789966460028",
     totalCopies: 10,
     availableCopies: 7,
@@ -96,7 +96,7 @@ const books = [
   },
   {
     title: "A Grain of Wheat",
-    author: "NgÅ©gÄ© wa Thiong'o",
+    author: "Ngũgĩ wa Thiong'o",
     isbn: "9780141186993",
     totalCopies: 7,
     availableCopies: 4,
