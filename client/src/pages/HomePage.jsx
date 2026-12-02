@@ -1,5 +1,7 @@
+
 import { useCallback, useEffect, useState } from 'react'
 import axios from 'axios'
+import Navbar from '../components/Navbar'
 import SearchBar from '../components/SearchBar'
 import BookGrid from '../components/BookGrid'
 
@@ -58,26 +60,7 @@ function HomePage() {
 
   return (
     <main className="min-h-screen bg-[#faf8f3]">
-
-      <header className="border-b border-[#e8e5dc] bg-white/70">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
-
-          <div>
-            <p className="text-xl font-bold tracking-tight text-[#28352d]">
-              The Reading Room<span className="text-[#d99a70]">.</span>
-            </p>
-
-            <p className="text-xs tracking-wide text-[#777d73]">
-              YOUR PERSONAL LIBRARY
-            </p>
-          </div>
-
-          <span className="hidden text-sm font-medium text-[#526b55] sm:block">
-            Discover · Explore · Read
-          </span>
-
-        </div>
-      </header>
+      <Navbar />
 
       <section className="mx-auto max-w-7xl px-6 pb-12 pt-16 md:pt-24">
 
