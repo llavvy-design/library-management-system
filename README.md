@@ -10,11 +10,15 @@ case-insensitive catalogue search, genre filtering, pagination, patron
 registration and login, JWT authentication, and librarian-only
 authorization for book write operations. The React application provides
 live catalogue browsing, debounced search, genre selection, paginated
-book cards, and dynamic book detail pages.
+book cards, dynamic book detail pages, a persistent reading list, login
+and registration screens, protected frontend routes, and a library space
+booking interface.
 
-> **Status:** The catalogue API, authentication, librarian authorization,
-> and patron-facing catalogue frontend are implemented and verified.
-> Borrowing, returns, and optional catalogue sorting are planned work.
+> **Status:** The catalogue API, backend authentication and librarian
+> authorization, patron-facing catalogue, frontend authentication flows,
+> browser-persisted reading list, and space booking form are implemented.
+> Backend booking operations, borrowing and returns, account-synchronized
+> reading lists, and optional catalogue sorting remain planned work.
 
 ------------------------------------------------------------------------
 
@@ -134,6 +138,45 @@ Axios handles communication with the API.
 -   Friendly error and empty-result states.
 -   Book details include title, author, genre, ISBN, total copies, and available copies.
 
+### Reading list
+
+-   Add books to a personal reading list from catalogue cards and book detail pages.
+-   Prevent duplicate books from being added.
+-   Remove individual books or clear the entire list.
+-   Display the current reading-list count in the navigation bar.
+-   Manage reading-list state with React Context and `useReducer`.
+-   Persist and restore the guest reading list using browser `localStorage`.
+
+The current reading list is browser-local. It is not yet synchronized to
+the user's account or across devices.
+
+### Frontend authentication and protected routes
+
+-   Controlled login and registration forms connected to the NestJS
+    `/auth/login` and `/auth/register` endpoints.
+-   Manage authentication state through React Context.
+-   Store the JWT access token and safe user information in browser
+    `localStorage`.
+-   Restore the frontend authentication state after a page refresh.
+-   Provide a sign-out action that clears the stored authentication data.
+-   Protect the space-booking route from unauthenticated frontend access.
+-   Redirect unauthenticated visitors to `/login`.
+
+Frontend route protection improves navigation and user experience; the
+backend must continue to enforce authorization independently on protected
+API endpoints.
+
+### Library space booking interface
+
+-   Provide a protected `/space-booking` page.
+-   Display predefined library spaces and their descriptions and capacities.
+-   Collect a selected space, booking date, start time, and end time.
+-   Validate required fields and ensure the end time is later than the start time.
+-   Display frontend validation and confirmation feedback.
+
+The current booking form is a frontend-only interface. It does not create
+reservations, check availability, or store bookings in the database.
+
 ### Developer support
 
 -   Prisma migrations and database seeding.
@@ -205,11 +248,19 @@ flowchart TD
 -   **PrismaModule:** Registers and exports the database service.
 -   **PrismaNeon adapter:** Connects Prisma Client to Neon PostgreSQL.
 -   **React pages:** `HomePage` coordinates search and genre filter state;
-    `BookDetail` reads a book ID from the URL and retrieves that record.
--   **React components:** `SearchBar`, `BookGrid`, and `BookCard` divide
-    the catalogue interface into reusable pieces.
--   **Axios:** Sends catalogue and detail requests to the NestJS API.
--   **React Router:** Maps `/` and `/books/:id` to their corresponding pages.
+    `BookDetail` retrieves an individual book; `ReadingListPage` displays
+    saved books; `LoginPage` and `RegisterPage` provide authentication
+    forms; and `SpaceBookingPage` provides the protected booking interface.
+-   **React components:** `SearchBar`, `BookGrid`, `BookCard`, `Navbar`,
+    and `ProtectedRoute` divide the interface into reusable pieces.
+-   **ReadingListContext:** Uses React Context and `useReducer` to manage
+    reading-list actions and persists the guest list in `localStorage`.
+-   **AuthContext:** Manages the frontend authentication state, user
+    information, login, and logout behavior.
+-   **Axios:** Sends catalogue, detail, login, and registration requests
+    to the NestJS API.
+-   **React Router:** Maps catalogue, book detail, reading-list,
+    authentication, and space-booking URLs to their corresponding pages.
 
 ### Feature modules
 
@@ -285,10 +336,19 @@ library-management-system/
         ├── components/
         │   ├── BookCard.jsx
         │   ├── BookGrid.jsx
+        │   ├── Navbar.jsx
+        │   ├── ProtectedRoute.jsx
         │   └── SearchBar.jsx
+        ├── context/
+        │   ├── AuthContext.jsx
+        │   └── ReadingListContext.jsx
         ├── pages/
         │   ├── BookDetail.jsx
-        │   └── HomePage.jsx
+        │   ├── HomePage.jsx
+        │   ├── LoginPage.jsx
+        │   ├── ReadingListPage.jsx
+        │   ├── RegisterPage.jsx
+        │   └── SpaceBookingPage.jsx
         ├── App.jsx
         ├── index.css
         └── main.jsx
@@ -1114,7 +1174,8 @@ npm.cmd run build
 ```
 
 The frontend production build was verified successfully with Vite 8.4.0:
-86 modules transformed and production CSS/JavaScript assets generated.
+94 modules transformed and production CSS/JavaScript assets generated
+after the reading-list, authentication, and space-booking frontend work.
 The latest recorded backend dependency audit reported **0 vulnerabilities**
 at the time it was run. Audit results describe the dependency state at the
 time of the check; re-run audits after dependency changes.
@@ -1145,6 +1206,22 @@ time of the check; re-run audits after dependency changes.
 -   Opening a dynamic book detail route and retrieving the selected book.
 -   Displaying a friendly not-found state for a nonexistent book ID.
 -   Building the React frontend for production with `npm.cmd run build`.
+-   Adding a book to the reading list from the catalogue.
+-   Preventing duplicate reading-list entries.
+-   Removing an individual book and clearing the full reading list.
+-   Updating the navigation-bar reading-list count.
+-   Persisting and restoring the guest reading list after a browser refresh.
+-   Registering a test patron through the React registration form.
+-   Redirecting a newly registered user to the login page.
+-   Logging in through the React login form and displaying the authenticated user's name.
+-   Restoring the frontend authentication state after a browser refresh.
+-   Signing out and confirming that the protected space-booking route redirects to login.
+-   Opening the space-booking form while authenticated.
+-   Accepting a valid booking form time range and rejecting an end time
+    earlier than or equal to the start time.
+
+The space-booking checks verify frontend form behavior only; no reservation
+was submitted to or stored by the backend.
 
 ### Useful verification commands
 
@@ -1178,6 +1255,15 @@ a claim that every automated test suite has been run.
 -   Treat every `VITE_` environment variable as public: Vite embeds
     values used by the frontend into client-side assets. Only the API base
     URL belongs in `client/.env`; never place secrets there.
+-   The current frontend stores the JWT access token in browser
+    `localStorage`. This supports session restoration but should be
+    considered when evaluating the application's browser-side security
+    model.
+-   `ProtectedRoute` is a frontend navigation control, not a security
+    boundary. Every protected backend operation must independently verify
+    the JWT and enforce the required authorization rules.
+-   The current guest reading list is stored in browser `localStorage`;
+    it is not an account-backed or cross-device data store.
 -   Keep the API's CORS configuration enabled for the frontend origin
     during local development, and restrict allowed origins appropriately
     when deploying.
@@ -1201,7 +1287,7 @@ dependency update makes it unnecessary.
 | Book pagination in the API | Complete |
 | Book and genre DTO validation | Complete |
 | Global validation and CORS | Complete |
-| Patron registration and login | Complete |
+| Patron registration and login API | Complete |
 | bcrypt password hashing | Complete |
 | JWT strategy and authentication guard | Complete |
 | Roles decorator and RolesGuard | Complete |
@@ -1209,16 +1295,29 @@ dependency update makes it unnecessary.
 | Environment-based librarian seeding | Complete |
 | Postman collection | Complete |
 | React application scaffold and Tailwind setup | Complete |
-| React Router routes for catalogue and book details | Complete |
+| React catalogue and book detail routes | Complete and manually verified |
 | Reusable SearchBar, BookGrid, and BookCard components | Complete |
 | Debounced title and author search | Complete and manually verified |
 | Genre filter populated by the API | Complete and manually verified |
 | API-backed catalogue pagination | Complete and manually verified |
 | Dynamic book detail retrieval | Complete and manually verified |
 | Loading, skeleton, error, and empty states | Implemented |
+| ReadingListContext with `useReducer` | Complete and manually verified |
+| Add, remove, clear, and duplicate prevention for reading list | Complete and manually verified |
+| Guest reading-list persistence using `localStorage` | Complete and manually verified |
+| Reading-list page and Navbar count | Complete and manually verified |
+| AuthContext and frontend authentication state | Complete and manually verified |
+| Login and registration pages connected to API | Complete and manually verified |
+| JWT and user information persistence in browser | Complete and manually verified |
+| Logout and protected frontend route | Complete and manually verified |
+| Space-booking form and client-side validation | Complete and manually verified |
 | Frontend production build | Passed |
 | Backend build verification | Passed in prior verification |
 | Latest recorded backend npm audit | 0 vulnerabilities at time of audit |
+| Guest reading-list merge into an account after login | Planned |
+| Account-synchronized reading lists across devices | Planned |
+| Backend space-booking API and availability/conflict checks | Planned |
+| Booking records stored in the database | Planned |
 | Borrowing and returns workflow | Not yet implemented |
 | Optional catalogue sorting | Not yet implemented |
 
@@ -1239,31 +1338,70 @@ ID using `useParams()` and fetches the individual record from
 total copies, and available copies. Loading, skeleton, request error, and
 not-found states are provided.
 
-The frontend was manually exercised against the local NestJS API and the
-configured Neon development database. The seeded catalogue contained five
-genres and 21 books during verification. The title/author search, genre
-filter, pagination, valid detail route, and nonexistent-book error state
-were checked. The production build completed successfully.
+The frontend catalogue was manually exercised against the local NestJS
+API and configured Neon development database. Search, genre filtering,
+pagination, valid detail routes, and the nonexistent-book error state
+were checked.
+
+### Completed reading-list and authentication frontend milestone
+
+`ReadingListContext` provides reading-list state through React Context.
+Its reducer supports `ADD_BOOK`, `REMOVE_BOOK`, and `CLEAR_LIST`, and
+prevents duplicate book IDs. The guest reading list is stored in browser
+`localStorage` and restored when the application initializes. The
+`ReadingListPage` displays saved books and supports individual removal
+and clearing the list. The navigation bar displays the current count.
+
+`AuthContext` manages the frontend authentication state, including the
+JWT access token, safe user information, login, and logout. The login and
+registration forms submit to the NestJS authentication endpoints. The
+frontend restores its stored authentication state after a refresh.
+`ProtectedRoute` redirects unauthenticated visitors away from the
+space-booking page to `/login`.
+
+The reading-list add, duplicate prevention, remove, clear, and refresh
+persistence flows were manually tested. Registration, login, authenticated
+navigation, logout, protected-route redirection, and authentication
+persistence after refresh were also manually tested.
+
+The reading list currently belongs to the browser's guest storage. Merging
+guest books into a user's account and synchronizing lists across devices
+are future enhancements.
+
+### Completed space-booking frontend milestone
+
+`SpaceBookingPage` provides a protected form with predefined library
+spaces, booking date, start time, and end time. The form validates required
+fields and rejects a time range where the end time is not later than the
+start time. Valid and invalid form submissions were manually checked.
+
+This is currently a frontend-only demonstration. The form does not create
+a reservation, check live space availability, detect booking conflicts
+against stored records, or save bookings in the database. Those operations
+require a future backend booking feature.
 
 ### Assignment scope completed
 
-The completed catalogue and API work includes:
+The completed work includes:
 
-- Genre CRUD.
-- Book CRUD.
-- Search, filtering, and pagination.
+- Genre and book CRUD APIs.
+- Catalogue search, filtering, and pagination.
 - DTO validation.
 - Patron registration and login.
-- bcrypt password hashing.
-- JWT authentication.
+- bcrypt password hashing and JWT authentication.
 - Librarian role authorization for book create/update/delete.
 - Postman collection documenting the API endpoints.
 - React catalogue, reusable book cards, debounced search, genre filter,
   pagination, and dynamic book detail pages.
+- React Context and reducer-based reading-list management with browser
+  persistence.
+- Frontend login, registration, logout, and protected-route behavior.
+- A validated frontend space-booking form.
 
-Optional profile and login rate-limiting features are not included in the
-current implementation. The frontend's optional sort-by-title/author
-control is also not implemented.
+The guest-to-account reading-list merge, backend booking operations,
+borrowing and returns, optional profile and login rate-limiting features,
+and optional catalogue sorting are not included in the current
+implementation.
 
 ## 18. Planned Development
 
@@ -1285,7 +1423,22 @@ The following are future development items, not completed features.
 - Account management.
 - Patron-facing borrowing history and current-loan views after the
   borrowing module exists.
+- Merge a guest's browser-persisted reading list into their account after
+  login, preserving existing account entries and preventing duplicates.
+- Store reading lists against user accounts through a backend API so they
+  can be retrieved across browsers and devices.
 - Additional account and permission workflows.
+
+### Library space booking
+
+- Design and implement backend endpoints for creating and retrieving
+  space bookings.
+- Persist booking records in the database.
+- Validate booking dates and time ranges on the server.
+- Check space availability and prevent overlapping reservations.
+- Enforce authentication and authorization on booking endpoints.
+- Connect the existing React space-booking form to the booking API and
+  display server-side validation and availability results.
 
 ### Catalogue enhancements
 
