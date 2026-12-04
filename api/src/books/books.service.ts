@@ -1,7 +1,9 @@
+
 import {
   ConflictException,
   Injectable,
   NotFoundException,
+  BadRequestException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateBookDto } from './dto/create-book.dto.js';
@@ -116,20 +118,62 @@ export class BooksService {
   }
 
   async update(id: number, updateBookDto: UpdateBookDto) {
-    await this.findOne(id);
-
     try {
-      return await this.prisma.book.update({
-        where: { id },
-        data: {
-          ...updateBookDto,
-          ...(updateBookDto.totalCopies !== undefined
-            ? { availableCopies: updateBookDto.totalCopies }
+      return await this.prisma.$transaction(async (tx) => {
+        const existingBook = await tx.book.findUnique({
+          where: { id },
+        });
+
+        if (!existingBook) {
+          throw new NotFoundException(
+            `Book with ID ${id} was not found.`,
+          );
+        }
+
+        const updateData: {
+          title?: string;
+          author?: string;
+          isbn?: string;
+          genreId?: number;
+          totalCopies?: number;
+          availableCopies?: number;
+        } = {
+          ...(updateBookDto.title !== undefined
+            ? { title: updateBookDto.title }
             : {}),
-        },
-        include: {
-          genre: true,
-        },
+          ...(updateBookDto.author !== undefined
+            ? { author: updateBookDto.author }
+            : {}),
+          ...(updateBookDto.isbn !== undefined
+            ? { isbn: updateBookDto.isbn }
+            : {}),
+          ...(updateBookDto.genreId !== undefined
+            ? { genreId: updateBookDto.genreId }
+            : {}),
+        };
+
+        if (updateBookDto.totalCopies !== undefined) {
+          const outstandingCopies =
+            existingBook.totalCopies - existingBook.availableCopies;
+
+          if (updateBookDto.totalCopies < outstandingCopies) {
+            throw new BadRequestException(
+              `Total copies cannot be reduced below ${outstandingCopies}, because those copies are currently reserved or borrowed.`,
+            );
+          }
+
+          updateData.totalCopies = updateBookDto.totalCopies;
+          updateData.availableCopies =
+            updateBookDto.totalCopies - outstandingCopies;
+        }
+
+        return tx.book.update({
+          where: { id },
+          data: updateData,
+          include: {
+            genre: true,
+          },
+        });
       });
     } catch (error) {
       if (hasPrismaErrorCode(error, 'P2002')) {
