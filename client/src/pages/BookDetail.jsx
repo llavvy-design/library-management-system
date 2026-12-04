@@ -4,14 +4,22 @@ import { Link, useParams } from 'react-router-dom'
 import axios from 'axios'
 import Navbar from '../components/Navbar'
 import { useReadingList } from '../hooks/useReadingList'
+import { useAuth } from '../hooks/useAuth'
+
+const API_URL = import.meta.env.VITE_API_URL
 
 function BookDetail() {
   const { id } = useParams()
   const { readingList, dispatch } = useReadingList()
+  const { token, isAuthenticated, user } = useAuth()
 
   const [book, setBook] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [requestError, setRequestError] = useState('')
+  const [requestSuccess, setRequestSuccess] = useState('')
+  const [requestSubmitting, setRequestSubmitting] = useState(false)
+  const [requestSubmitted, setRequestSubmitted] = useState(false)
 
   const isSaved = book
     ? readingList.some((savedBook) => savedBook.id === book.id)
@@ -26,6 +34,43 @@ function BookDetail() {
     })
   }
 
+  const handleBorrowRequest = async () => {
+    if (!book || !token || requestSubmitting || requestSubmitted) return
+
+    setRequestError('')
+    setRequestSuccess('')
+    setRequestSubmitting(true)
+
+    try {
+      const response = await axios.post(
+        `${API_URL}/borrow-requests`,
+        {
+          bookId: Number(book.id),
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      )
+
+      setRequestSubmitted(true)
+      setRequestSuccess(
+        `Your request for "${book.title}" was submitted successfully. Request ID: ${response.data.id}.`,
+      )
+    } catch (requestError) {
+      const message = requestError.response?.data?.message
+
+      setRequestError(
+        Array.isArray(message)
+          ? message.join(', ')
+          : message || 'Unable to submit your borrowing request. Please try again.',
+      )
+    } finally {
+      setRequestSubmitting(false)
+    }
+  }
+
   useEffect(() => {
     const controller = new AbortController()
 
@@ -33,10 +78,13 @@ function BookDetail() {
       setLoading(true)
       setError('')
       setBook(null)
+      setRequestError('')
+      setRequestSuccess('')
+      setRequestSubmitted(false)
 
       try {
         const response = await axios.get(
-          `${import.meta.env.VITE_API_URL}/books/${id}`,
+          `${API_URL}/books/${id}`,
           {
             signal: controller.signal,
           },
@@ -119,6 +167,7 @@ function BookDetail() {
   }
 
   const isAvailable = book.availableCopies > 0
+  const isPatron = isAuthenticated && user?.role === 'PATRON'
 
   return (
     <>
@@ -126,7 +175,6 @@ function BookDetail() {
 
       <main className="min-h-screen bg-[#faf8f3]">
         <section className="mx-auto max-w-6xl px-6 py-12 md:py-20">
-
           <Link
             to="/"
             className="mb-10 inline-flex items-center gap-2 text-sm font-semibold text-[#526b55] transition hover:text-[#d99a70]"
@@ -135,10 +183,8 @@ function BookDetail() {
           </Link>
 
           <div className="grid gap-12 md:grid-cols-[320px_1fr] md:gap-16">
-
             <div className="flex min-h-[420px] items-center justify-center rounded-3xl bg-[#e9ede5] p-10">
               <div className="flex h-80 w-56 flex-col justify-between rounded-r-xl bg-[#879b83] p-7 text-white shadow-2xl shadow-[#526b55]/20">
-
                 <span className="text-xs font-semibold uppercase tracking-[0.2em]">
                   Library Collection
                 </span>
@@ -156,12 +202,10 @@ function BookDetail() {
                 <span className="text-xs font-medium uppercase tracking-wider text-white/70">
                   The Reading Room
                 </span>
-
               </div>
             </div>
 
             <div className="py-2">
-
               <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-[#879b83]">
                 Book details
               </p>
@@ -188,7 +232,6 @@ function BookDetail() {
               </h2>
 
               <div className="space-y-5">
-
                 <div className="flex flex-wrap justify-between gap-2">
                   <span className="text-sm text-[#777d73]">ISBN</span>
                   <span className="text-sm font-semibold text-[#28352d]">
@@ -216,11 +259,9 @@ function BookDetail() {
                     {book.availableCopies}
                   </span>
                 </div>
-
               </div>
 
               <div className="mt-9 rounded-2xl border border-[#e8e5dc] bg-white p-6">
-
                 <div className="flex items-center justify-between gap-4">
                   <div>
                     <p className="font-semibold text-[#28352d]">
@@ -243,23 +284,82 @@ function BookDetail() {
                   </span>
                 </div>
 
+                {requestError && (
+                  <div
+                    role="alert"
+                    className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+                  >
+                    {requestError}
+                  </div>
+                )}
+
+                {requestSuccess && (
+                  <div
+                    role="status"
+                    className="mt-5 rounded-xl border border-[#cbd9c7] bg-[#e9ede5] p-4 text-sm text-[#526b55]"
+                  >
+                    {requestSuccess}
+
+                    <Link
+                      to="/my-borrowing"
+                      className="mt-2 block font-bold underline"
+                    >
+                      View my borrowing requests
+                    </Link>
+                  </div>
+                )}
+
+                {isPatron && (
+                  <button
+                    type="button"
+                    onClick={handleBorrowRequest}
+                    disabled={
+                      !isAvailable ||
+                      requestSubmitting ||
+                      requestSubmitted
+                    }
+                    className="mt-6 w-full rounded-xl bg-[#526b55] px-5 py-3.5 font-semibold text-white transition hover:bg-[#3f5843] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {requestSubmitting
+                      ? 'Submitting request...'
+                      : requestSubmitted
+                        ? 'Request submitted'
+                        : isAvailable
+                          ? 'Request to Borrow'
+                          : 'Currently unavailable'}
+                  </button>
+                )}
+
+                {!isAuthenticated && (
+                  <Link
+                    to="/login"
+                    className="mt-6 block w-full rounded-xl bg-[#526b55] px-5 py-3.5 text-center font-semibold text-white transition hover:bg-[#3f5843]"
+                  >
+                    Sign in to request this book
+                  </Link>
+                )}
+
+                {isAuthenticated && !isPatron && (
+                  <p className="mt-5 text-sm text-[#777d73]">
+                    Borrowing requests are available to patron accounts.
+                  </p>
+                )}
+
                 <button
                   type="button"
                   onClick={handleReadingListToggle}
                   aria-pressed={isSaved}
-                  className={`mt-6 w-full rounded-xl border px-5 py-3 font-semibold transition ${
+                  className={`mt-4 w-full rounded-xl border px-5 py-3 font-semibold transition ${
                     isSaved
                       ? 'border-[#879b83] bg-[#e9ede5] text-[#526b55] hover:bg-[#dfe8dc]'
-                      : 'border-[#526b55] bg-[#526b55] text-white hover:bg-[#3f5843]'
+                      : 'border-[#526b55] bg-white text-[#526b55] hover:bg-[#e9ede5]'
                   }`}
                 >
                   {isSaved
                     ? '✓ Saved to reading list — Remove'
                     : '+ Add to reading list'}
                 </button>
-
               </div>
-
             </div>
           </div>
         </section>

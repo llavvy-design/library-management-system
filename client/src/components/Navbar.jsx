@@ -25,7 +25,6 @@ function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-[#e8e5dc] bg-[#faf8f3]/95 backdrop-blur-md">
       <nav className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-5">
-
         <Link to="/" className="group">
           <span className="text-xl font-bold tracking-tight text-[#28352d]">
             The Reading Room
@@ -38,7 +37,6 @@ function Navbar() {
         </Link>
 
         <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-
           <NavLink to="/" className={navLinkClass}>
             Explore Books
           </NavLink>
@@ -62,9 +60,26 @@ function Navbar() {
 
           {isAuthenticated ? (
             <>
-              <NavLink to="/space-booking" className={navLinkClass}>
-                Book a Space
-              </NavLink>
+              {user?.role === 'LIBRARIAN' && (
+                <NavLink
+                  to="/admin/borrow-requests"
+                  className={navLinkClass}
+                >
+                  Librarian Dashboard
+                </NavLink>
+              )}
+
+              {user?.role === 'PATRON' && (
+                <>
+                  <NavLink to="/my-borrowing" className={navLinkClass}>
+                    My Borrowing
+                  </NavLink>
+
+                  <NavLink to="/space-booking" className={navLinkClass}>
+                    Book a Space
+                  </NavLink>
+                </>
+              )}
 
               <span className="hidden text-sm text-[#777d73] md:inline">
                 {user?.name || 'Account'}
@@ -95,7 +110,6 @@ function Navbar() {
               </Link>
             </>
           )}
-
         </div>
       </nav>
     </header>

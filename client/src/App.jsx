@@ -10,6 +10,8 @@ import ReadingListPage from './pages/ReadingListPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import SpaceBookingPage from './pages/SpaceBookingPage'
+import MyBorrowingPage from './pages/MyBorrowingPage'
+import AdminBorrowRequestsPage from './pages/AdminBorrowRequestsPage'
 
 import ProtectedRoute from './components/ProtectedRoute'
 
@@ -18,19 +20,39 @@ function App() {
     <AuthProvider>
       <ReadingListProvider>
         <Routes>
-          {/* Public routes */}
           <Route path="/" element={<HomePage />} />
+
           <Route path="/books/:id" element={<BookDetail />} />
+
           <Route path="/reading-list" element={<ReadingListPage />} />
+
           <Route path="/login" element={<LoginPage />} />
+
           <Route path="/register" element={<RegisterPage />} />
 
-          {/* Protected routes */}
           <Route
             path="/space-booking"
             element={
               <ProtectedRoute>
                 <SpaceBookingPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/my-borrowing"
+            element={
+              <ProtectedRoute requiredRole="PATRON">
+                <MyBorrowingPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/admin/borrow-requests"
+            element={
+              <ProtectedRoute requiredRole="LIBRARIAN">
+                <AdminBorrowRequestsPage />
               </ProtectedRoute>
             }
           />
