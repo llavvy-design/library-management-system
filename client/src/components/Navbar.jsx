@@ -1,7 +1,7 @@
 
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { useReadingList } from '../context/ReadingListContext'
-import { useAuth } from '../context/AuthContext'
+import { useReadingList } from '../hooks/useReadingList'
+import { useAuth } from '../hooks/useAuth'
 
 function Navbar() {
   const { readingList } = useReadingList()

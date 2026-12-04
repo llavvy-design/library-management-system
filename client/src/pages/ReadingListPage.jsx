@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Navbar from '../components/Navbar'
-import { useReadingList } from '../context/ReadingListContext'
+import { useReadingList } from '../hooks/useReadingList'
 
 function ReadingListPage() {
   const { readingList, dispatch } = useReadingList()

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { useReadingList } from '../context/ReadingListContext'
+import { useReadingList } from '../hooks/useReadingList'
 
 function BookCard({ book }) {
   const isAvailable = book.availableCopies > 0

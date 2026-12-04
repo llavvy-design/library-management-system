@@ -154,6 +154,7 @@ function HomePage() {
           </div>
 
           <BookGrid
+            key={`${search}-${genreId}`}
             search={search}
             genreId={genreId}
           />

@@ -1,13 +1,9 @@
-
 import {
-  createContext,
   useCallback,
-  useContext,
   useMemo,
   useState,
 } from 'react'
-
-const AuthContext = createContext(null)
+import AuthContext from './auth-context'
 
 const TOKEN_KEY = 'library-access-token'
 const USER_KEY = 'library-user'
@@ -15,14 +11,13 @@ const USER_KEY = 'library-user'
 function getStoredUser() {
   try {
     const storedUser = localStorage.getItem(USER_KEY)
-
     return storedUser ? JSON.parse(storedUser) : null
   } catch {
     return null
   }
 }
 
-export function AuthProvider({ children }) {
+function AuthProvider({ children }) {
   const [token, setToken] = useState(
     () => localStorage.getItem(TOKEN_KEY),
   )
@@ -77,14 +72,4 @@ export function AuthProvider({ children }) {
   )
 }
 
-export function useAuth() {
-  const context = useContext(AuthContext)
-
-  if (!context) {
-    throw new Error(
-      'useAuth must be used inside AuthProvider.',
-    )
-  }
-
-  return context
-}
+export { AuthProvider }

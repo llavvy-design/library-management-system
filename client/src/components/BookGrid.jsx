@@ -12,10 +12,6 @@ function BookGrid({ search, genreId }) {
   const limit = 9
 
   useEffect(() => {
-    setPage(1)
-  }, [search, genreId])
-
-  useEffect(() => {
     const controller = new AbortController()
 
     async function fetchBooks() {

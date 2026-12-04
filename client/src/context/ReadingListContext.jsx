@@ -1,46 +1,11 @@
 import {
-  createContext,
-  useContext,
   useEffect,
   useReducer,
 } from 'react'
-
-const ReadingListContext = createContext(null)
+import ReadingListContext from './reading-list-context'
+import { readingListReducer } from './reading-list-reducer'
 
 const STORAGE_KEY = 'library-reading-list'
-
-export function readingListReducer(state, action) {
-  switch (action.type) {
-    case 'ADD_BOOK': {
-      const book = action.payload
-
-      if (!book || book.id === undefined || book.id === null) {
-        return state
-      }
-
-      const alreadyExists = state.some(
-        (savedBook) => savedBook.id === book.id,
-      )
-
-      if (alreadyExists) {
-        return state
-      }
-
-      return [...state, book]
-    }
-
-    case 'REMOVE_BOOK':
-      return state.filter(
-        (book) => book.id !== action.payload,
-      )
-
-    case 'CLEAR_LIST':
-      return []
-
-    default:
-      return state
-  }
-}
 
 function loadReadingList() {
   try {
@@ -68,7 +33,7 @@ function loadReadingList() {
   }
 }
 
-export function ReadingListProvider({ children }) {
+function ReadingListProvider({ children }) {
   const [readingList, dispatch] = useReducer(
     readingListReducer,
     undefined,
@@ -82,7 +47,7 @@ export function ReadingListProvider({ children }) {
         JSON.stringify(readingList),
       )
     } catch {
-      // The application can still work without browser storage.
+      return
     }
   }, [readingList])
 
@@ -95,14 +60,4 @@ export function ReadingListProvider({ children }) {
   )
 }
 
-export function useReadingList() {
-  const context = useContext(ReadingListContext)
-
-  if (!context) {
-    throw new Error(
-      'useReadingList must be used inside ReadingListProvider.',
-    )
-  }
-
-  return context
-}
+export { ReadingListProvider }

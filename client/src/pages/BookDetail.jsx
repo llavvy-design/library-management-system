@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import axios from 'axios'
 import Navbar from '../components/Navbar'
-import { useReadingList } from '../context/ReadingListContext'
+import { useReadingList } from '../hooks/useReadingList'
 
 function BookDetail() {
   const { id } = useParams()
