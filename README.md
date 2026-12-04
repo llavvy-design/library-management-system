@@ -1,398 +1,539 @@
 # Library Management System
 
-A full-stack Library Management System with a **React** patron-facing
-catalogue and a **NestJS** REST API. The backend uses **TypeScript**,
-**Prisma ORM 7**, and **PostgreSQL** hosted on **Neon**. The frontend is
-built with **Vite**, **Tailwind CSS 4**, **Axios**, and **React Router**.
+A full-stack Library Management System built with **React, NestJS, Prisma and PostgreSQL**. The application provides a digital platform for managing a library catalogue, user accounts, book borrowing requests, returns, overdue fines and study-space reservations.
 
-The current implementation includes book and genre CRUD operations,
-case-insensitive catalogue search, genre filtering, pagination, patron
-registration and login, JWT authentication, and librarian-only
-authorization for book write operations. The React application provides
-live catalogue browsing, debounced search, genre selection, paginated
-book cards, dynamic book detail pages, a persistent reading list, login
-and registration screens, protected frontend routes, and a library space
-booking interface.
+The system supports two primary roles: **Patrons** and **Librarians**. Patrons can explore the catalogue, request books, monitor their borrowing activity and reserve library spaces. Librarians can manage books, oversee borrowing requests, process returns, manage library spaces and monitor reservations.
 
-> **Status:** The catalogue API, backend authentication and librarian
-> authorization, patron-facing catalogue, frontend authentication flows,
-> browser-persisted reading list, and space booking form are implemented.
-> Backend booking operations, borrowing and returns, account-synchronized
-> reading lists, and optional catalogue sorting remain planned work.
-
-------------------------------------------------------------------------
+---
 
 ## Table of Contents
 
-1.  [Project Overview](#1-project-overview)
-2.  [Features](#2-features)
-3.  [Technology Stack](#3-technology-stack)
-4.  [Architecture](#4-architecture)
-5.  [Repository Structure](#5-repository-structure)
-6.  [Database Design](#6-database-design)
-7.  [Getting Started](#7-getting-started)
-8.  [Environment Configuration](#8-environment-configuration)
-9.  [Database Setup](#9-database-setup)
-10. [Running the Applications](#10-running-the-applications)
-11. [API Reference](#11-api-reference)
-12. [Authentication and
-    Authorization](#12-authentication-and-authorization)
-13. [Postman Collection](#13-postman-collection)
-14. [Validation and Error Handling](#14-validation-and-error-handling)
-15. [Testing and Verification](#15-testing-and-verification)
-16. [Security Notes](#16-security-notes)
-17. [Current Implementation Status](#17-current-implementation-status)
-18. [Planned Development](#18-planned-development)
-19. [Design Decisions](#19-design-decisions)
-20. [Learning Resources](#20-learning-resources)
-21. [Author and Repository](#21-author-and-repository)
+1. [Project Overview](#1-project-overview)
+2. [Objectives](#2-objectives)
+3. [Features](#3-features)
+4. [User Roles and Permissions](#4-user-roles-and-permissions)
+5. [Technology Stack](#5-technology-stack)
+6. [System Architecture](#6-system-architecture)
+7. [Project Structure](#7-project-structure)
+8. [Database Design](#8-database-design)
+9. [Prerequisites](#9-prerequisites)
+10. [Installation and Setup](#10-installation-and-setup)
+11. [Environment Configuration](#11-environment-configuration)
+12. [Database Setup and Migrations](#12-database-setup-and-migrations)
+13. [Database Seeding](#13-database-seeding)
+14. [Running the Application](#14-running-the-application)
+15. [API Documentation](#15-api-documentation)
+16. [Authentication and Authorization](#16-authentication-and-authorization)
+17. [Book Borrowing Workflow](#17-book-borrowing-workflow)
+18. [Fine Calculation](#18-fine-calculation)
+19. [Study Space Booking Workflow](#19-study-space-booking-workflow)
+20. [Testing and Quality Assurance](#20-testing-and-quality-assurance)
+21. [Security Considerations](#21-security-considerations)
+22. [Current Implementation Status](#22-current-implementation-status)
+23. [Known Limitations and Future Improvements](#23-known-limitations-and-future-improvements)
+24. [Design Approach](#24-design-approach)
+25. [Author and Repository](#25-author-and-repository)
 
-------------------------------------------------------------------------
+---
 
 ## 1. Project Overview
 
-The Library Management System is a full-stack project developed as part
-of a Full Stack Software Engineering learning programme.
+The Library Management System is a web-based application designed to simplify and digitize essential library operations.
 
-It provides a patron-facing React application for browsing a library
-catalogue, searching by book title or author, filtering by genre, moving
-between result pages, and viewing individual book details. The frontend
-consumes a NestJS REST API that manages books, genres, user accounts, and
-book inventory.
+Traditional library processes can involve manual catalogue searches, paper-based borrowing records, physical reservation registers and time-consuming administrative work. This application provides an integrated digital solution for these activities.
 
-The backend follows NestJS's modular architecture. Controllers expose
-HTTP endpoints, services contain application logic, DTOs validate
-incoming data, and a shared Prisma service provides database access. The
-React frontend uses reusable components and client-side routes, while
-Axios handles communication with the API.
+The platform brings together:
 
-### Project information
+- Library catalogue management.
+- User registration and authentication.
+- Role-based access.
+- Book borrowing and return management.
+- Book availability tracking.
+- Overdue loan monitoring and fine calculation.
+- Study-space reservations.
+- Librarian administration.
 
-  Attribute              Details
-  ---------------------- ----------------------------------------------
-  Project name           Library Management System
-  Repository             `library-management-system`
-  Application type       Full-stack web application
-  Frontend               React with Vite
-  Frontend language      JavaScript and JSX
-  Frontend styling       Tailwind CSS 4
-  Frontend routing       React Router
-  HTTP client            Axios
-  Backend                NestJS REST API
-  Backend language       TypeScript
-  ORM                    Prisma ORM 7
-  Database               PostgreSQL hosted on Neon
-  Development database   `neondb` on the `development` branch
-  Authentication         JWT bearer tokens
-  Password hashing       bcrypt
-  Authorization          Role-based access control
-  Default API port       `3000`
-  Default client port    `5173`
+The application follows a client-server architecture. The React frontend communicates with a NestJS REST API, which manages application logic and interacts with a PostgreSQL database through Prisma ORM.
 
-## 2. Features
+## 2. Objectives
 
-### Book catalogue
+The main objectives of the project are to:
 
--   Create, retrieve, update, and delete book records.
--   Retrieve a book by ID.
--   Search books by title or author (case-insensitive).
--   Filter books by genre.
--   Paginate results using `page` and `limit`.
--   Include related genre information in book responses.
--   Track total and available copies.
--   Initialize available copies from total copies when creating a book.
--   Synchronize available copies when `totalCopies` is updated.
+1. Digitize library catalogue management and make book information accessible to users.
+2. Provide a secure registration and authentication system.
+3. Implement role-based functionality for patrons and librarians.
+4. Automate book borrowing requests, approvals, issuing and returns.
+5. Maintain accurate book inventory and availability records.
+6. Calculate overdue fines based on borrowing deadlines.
+7. Provide a system for reserving library study spaces.
+8. Give librarians centralized tools for managing library operations.
+9. Improve the accessibility, organization and efficiency of library services.
 
-### Genre management
+## 3. Features
 
--   Create, retrieve, update, and delete genres.
--   Include the number of associated books in genre responses.
--   Prevent deletion of a genre while books still reference it.
+### 3.1 Library Catalogue
 
-### Authentication
+- Browse available books.
+- View individual book details.
+- Search books using catalogue search functionality.
+- Filter books by genre.
+- Navigate catalogue results using pagination.
+- View book availability and copy information.
 
--   Register patron accounts.
--   Log in using email and password.
--   Hash passwords using bcrypt before storing them.
--   Issue signed JWT access tokens after successful login.
--   Validate bearer tokens on protected routes.
--   Return safe user information without exposing password hashes.
+### 3.2 User Accounts and Authentication
 
-### Authorization
+- User registration.
+- User login.
+- Password hashing.
+- JWT-based authentication.
+- Patron and librarian roles.
+- Protected application routes.
 
--   Define `PATRON` and `LIBRARIAN` roles.
--   Restrict book creation, updating, and deletion to authenticated
-    librarians.
--   Reject unauthenticated requests to protected book write routes.
--   Reject patrons attempting librarian-only operations.
+### 3.3 Book Management
 
-### Patron-facing frontend
+Librarians can:
 
--   Responsive book catalogue rendered with reusable book cards.
--   Live book data fetched from the NestJS `GET /books` endpoint.
--   Debounced search by title or author (400 ms delay).
--   Genre options loaded from `GET /genres` and applied as a filter.
--   API-backed pagination with previous/next controls.
--   Dynamic book detail routes at `/books/:id`.
--   Loading indicators and skeleton placeholders while requests are in progress.
--   Friendly error and empty-result states.
--   Book details include title, author, genre, ISBN, total copies, and available copies.
+- Add books to the catalogue.
+- Update book information.
+- Delete books.
+- Assign books to genres.
+- Manage total copy quantities.
 
-### Reading list
+### 3.4 Borrowing Management
 
--   Add books to a personal reading list from catalogue cards and book detail pages.
--   Prevent duplicate books from being added.
--   Remove individual books or clear the entire list.
--   Display the current reading-list count in the navigation bar.
--   Manage reading-list state with React Context and `useReducer`.
--   Persist and restore the guest reading list using browser `localStorage`.
+Patrons can:
 
-The current reading list is browser-local. It is not yet synchronized to
-the user's account or across devices.
+- Submit book borrowing requests.
+- View their borrowing history.
+- Monitor request and loan statuses.
+- View borrowing and due dates.
+- View recorded fines.
 
-### Frontend authentication and protected routes
+Librarians can:
 
--   Controlled login and registration forms connected to the NestJS
-    `/auth/login` and `/auth/register` endpoints.
--   Manage authentication state through React Context.
--   Store the JWT access token and safe user information in browser
-    `localStorage`.
--   Restore the frontend authentication state after a page refresh.
--   Provide a sign-out action that clears the stored authentication data.
--   Protect the space-booking route from unauthenticated frontend access.
--   Redirect unauthenticated visitors to `/login`.
+- View all borrowing requests.
+- Approve borrowing requests.
+- Reject requests through cancellation.
+- Mark approved books as borrowed.
+- Process book returns.
+- Monitor overdue loans.
 
-Frontend route protection improves navigation and user experience; the
-backend must continue to enforce authorization independently on protected
-API endpoints.
+### 3.5 Fine Management
 
-### Library space booking interface
+- Automatic overdue detection during relevant borrowing queries.
+- Fine calculation based on the overdue duration.
+- Default fine rate of KES 10 per overdue day.
+- Fine amounts recorded against borrowing requests.
 
--   Provide a protected `/space-booking` page.
--   Display predefined library spaces and their descriptions and capacities.
--   Collect a selected space, booking date, start time, and end time.
--   Validate required fields and ensure the end time is later than the start time.
--   Display frontend validation and confirmation feedback.
+### 3.6 Study Space Booking
 
-The current booking form is a frontend-only interface. It does not create
-reservations, check availability, or store bookings in the database.
+Patrons can:
 
-### Developer support
+- Browse available library spaces.
+- View space information and capacity.
+- Reserve a study space.
+- View their reservations.
+- Cancel their reservations.
 
--   Prisma migrations and database seeding.
--   Environment-based database and JWT configuration.
--   Global request validation and CORS configuration.
--   Separate frontend and backend development servers.
--   Importable Postman collection.
+Librarians can:
 
-## 3. Technology Stack
+- Create study spaces.
+- View and manage registered spaces.
+- Update space information.
+- Activate or deactivate spaces.
+- View reservations.
+- Update reservation statuses.
 
-  Technology                  Purpose
-  --------------------------- -------------------------------------------
-  React                       Frontend component library
-  JavaScript / JSX            Frontend application development
-  Vite                        Frontend development server and build tool
-  Tailwind CSS 4              Utility-first frontend styling
-  Axios                       HTTP requests from React to NestJS
-  React Router                Client-side routing and dynamic URL params
-  Node.js                     JavaScript runtime
-  TypeScript                  Typed backend application development
-  NestJS                      Backend framework
-  Express                     HTTP platform used by NestJS
-  PostgreSQL                  Relational database
-  Neon                        Hosted PostgreSQL
-  Prisma ORM 7                Schema modelling and database access
-  Prisma Client               Generated type-safe database client
-  PrismaNeon adapter          Connects Prisma Client to Neon
-  Prisma Migrate              Database migration management
-  bcrypt                      Password hashing
-  Passport / Passport JWT     Authentication strategy integration
-  `@nestjs/jwt`               JWT signing and verification
-  `class-validator`           DTO validation
-  `class-transformer`         Request transformation
-  Postman                     API testing
-  Git / GitHub                Version control and source hosting
+---
 
-## 4. Architecture
+## 4. User Roles and Permissions
 
-The system has a React frontend and a modular, layered NestJS backend.
-The browser application sends HTTP requests through Axios to the API;
-NestJS controllers, guards, and services handle those requests before
-Prisma accesses Neon PostgreSQL.
+The system has two primary roles.
 
-```mermaid
-flowchart TD
-    Patron[Patron using browser] --> React[React + Vite frontend]
-    React --> Components[Pages and reusable components]
-    Components --> Axios[Axios HTTP client]
-    Axios --> Nest[NestJS REST API]
-    Nest --> Controller[Controllers]
-    Controller --> Guards[Authentication and role guards]
-    Guards --> Service[Feature services]
-    Service --> PrismaService[PrismaService]
-    PrismaService --> Client[Generated Prisma Client]
-    Client --> Adapter[PrismaNeon driver adapter]
-    Adapter --> Database[(Neon PostgreSQL)]
-```
+### Patron
 
-### Main components
+A patron is a registered library user who accesses library services.
 
--   **Controllers:** Define HTTP routes, receive request data, and
-    return responses.
--   **DTOs:** Define and validate incoming request data.
--   **Services:** Implement application logic and database operations.
--   **Modules:** Group related controllers and providers.
--   **Guards:** Protect routes using authentication and role checks.
--   **PrismaService:** Provides a shared Prisma Client through NestJS
-    dependency injection.
--   **PrismaModule:** Registers and exports the database service.
--   **PrismaNeon adapter:** Connects Prisma Client to Neon PostgreSQL.
--   **React pages:** `HomePage` coordinates search and genre filter state;
-    `BookDetail` retrieves an individual book; `ReadingListPage` displays
-    saved books; `LoginPage` and `RegisterPage` provide authentication
-    forms; and `SpaceBookingPage` provides the protected booking interface.
--   **React components:** `SearchBar`, `BookGrid`, `BookCard`, `Navbar`,
-    and `ProtectedRoute` divide the interface into reusable pieces.
--   **ReadingListContext:** Uses React Context and `useReducer` to manage
-    reading-list actions and persists the guest list in `localStorage`.
--   **AuthContext:** Manages the frontend authentication state, user
-    information, login, and logout behavior.
--   **Axios:** Sends catalogue, detail, login, and registration requests
-    to the NestJS API.
--   **React Router:** Maps catalogue, book detail, reading-list,
-    authentication, and space-booking URLs to their corresponding pages.
+Main capabilities:
 
-### Feature modules
+- Browse books and genres.
+- View book details.
+- Submit borrowing requests.
+- View personal borrowing records.
+- Monitor borrowing statuses and fines.
+- Browse study spaces.
+- Create and cancel personal bookings.
 
-  -----------------------------------------------------------------------
-  Module                              Responsibility
-  ----------------------------------- -----------------------------------
-  `PrismaModule`                      Shared database access
+### Librarian
 
-  `AuthModule`                        Registration, login, JWT strategy,
-                                      and authorization components
+A librarian is responsible for administering library operations.
 
-  `BooksModule`                       Book catalogue endpoints and
-                                      business logic
+Main capabilities:
 
-  `GenresModule`                      Genre management endpoints and
-                                      business logic
-  -----------------------------------------------------------------------
+- Manage books.
+- Manage borrowing requests.
+- Approve and cancel requests.
+- Issue books.
+- Process returns.
+- Monitor overdue loans.
+- Manage study spaces.
+- View and manage bookings.
 
-## 5. Repository Structure
+Role-based authorization is implemented in the backend using JWT authentication and NestJS guards for protected librarian operations.
+
+---
+
+## 5. Technology Stack
+
+### Frontend
+
+| Technology | Purpose |
+|---|---|
+| React 19 | User interface development |
+| Vite 8 | Development server and build tooling |
+| React Router 7 | Client-side routing |
+| Axios | HTTP communication with the backend |
+| Tailwind CSS 4 | Styling and responsive layouts |
+| ESLint | Frontend code quality |
+
+### Backend
+
+| Technology | Purpose |
+|---|---|
+| NestJS 12 | Backend framework |
+| TypeScript 6 | Application development language |
+| Prisma ORM 7 | Database access and management |
+| PostgreSQL | Relational database |
+| Neon | Hosted PostgreSQL infrastructure |
+| Passport | Authentication integration |
+| JWT | Token-based authentication |
+| bcrypt | Password hashing |
+| class-validator | Request validation |
+| class-transformer | Input transformation |
+| Vitest | Backend automated testing |
+| Supertest | HTTP testing support |
+| Oxlint | Backend linting |
+
+---
+
+## 6. System Architecture
+
+The application uses a three-layer client-server architecture.
+
+### Frontend Layer
+
+The React application provides the interface through which patrons and librarians interact with the system.
+
+Responsibilities include:
+
+- Displaying catalogue information.
+- Managing user interactions.
+- Handling navigation.
+- Managing authentication state.
+- Sending API requests.
+- Displaying application responses and errors.
+
+### Backend Layer
+
+The NestJS application exposes REST API endpoints and handles application business logic.
+
+Responsibilities include:
+
+- Authentication and authorization.
+- Request validation.
+- Catalogue management.
+- Borrowing workflows.
+- Inventory updates.
+- Fine calculations.
+- Study-space booking operations.
+- Database communication.
+
+### Database Layer
+
+PostgreSQL stores the application's persistent data.
+
+Prisma ORM provides type-safe access to database records and supports database migrations.
+
+### General Data Flow
+
+1. A user interacts with the React frontend.
+2. The frontend sends an HTTP request to the NestJS API.
+3. NestJS validates the request and checks authorization where required.
+4. The relevant service performs the business operation.
+5. Prisma communicates with PostgreSQL.
+6. The backend returns a response.
+7. The frontend updates the interface.
+
+---
+
+## 7. Project Structure
+
+The repository is organized into separate frontend and backend applications.
 
 ```text
 library-management-system/
-├── .gitignore
-├── README.md
-├── docs/
-│   └── postman_collection.json
+│
 ├── api/
 │   ├── prisma/
 │   │   ├── migrations/
-│   │   │   ├── 20261113105220_init/
-│   │   │   │   └── migration.sql
-│   │   │   └── 20261120195053_add_user_password_hash/
-│   │   │       └── migration.sql
 │   │   ├── schema.prisma
 │   │   └── seed.ts
+│   │
 │   ├── src/
 │   │   ├── auth/
 │   │   │   ├── dto/
 │   │   │   ├── auth.controller.ts
-│   │   │   ├── auth.module.ts
 │   │   │   ├── auth.service.ts
 │   │   │   ├── jwt-auth.guard.ts
 │   │   │   ├── jwt.strategy.ts
 │   │   │   ├── roles.decorator.ts
 │   │   │   └── roles.guard.ts
+│   │   │
 │   │   ├── books/
 │   │   │   ├── dto/
 │   │   │   ├── books.controller.ts
-│   │   │   ├── books.module.ts
 │   │   │   └── books.service.ts
+│   │   │
 │   │   ├── genres/
 │   │   │   ├── dto/
 │   │   │   ├── genres.controller.ts
-│   │   │   ├── genres.module.ts
 │   │   │   └── genres.service.ts
+│   │   │
+│   │   ├── borrow-requests/
+│   │   │   ├── dto/
+│   │   │   ├── borrow-requests.controller.ts
+│   │   │   ├── admin-borrow-requests.controller.ts
+│   │   │   ├── borrow-requests.service.ts
+│   │   │   └── fine-calculator.ts
+│   │   │
+│   │   ├── bookings/
+│   │   │   ├── dto/
+│   │   │   ├── spaces/
+│   │   │   ├── admin-bookings/
+│   │   │   ├── admin-spaces/
+│   │   │   ├── bookings.controller.ts
+│   │   │   └── bookings.service.ts
+│   │   │
 │   │   ├── prisma/
-│   │   │   ├── prisma.module.ts
-│   │   │   └── prisma.service.ts
 │   │   ├── app.module.ts
 │   │   └── main.ts
-│   ├── .env.example
+│   │
+│   ├── test/
+│   ├── prisma7.config.ts
 │   ├── package.json
-│   ├── package-lock.json
-│   └── prisma7.config.ts
-└── client/
-    ├── .gitignore
-    ├── eslint.config.js
-    ├── index.html
-    ├── package.json
-    ├── package-lock.json
-    ├── vite.config.js
-    └── src/
-        ├── components/
-        │   ├── BookCard.jsx
-        │   ├── BookGrid.jsx
-        │   ├── Navbar.jsx
-        │   ├── ProtectedRoute.jsx
-        │   └── SearchBar.jsx
-        ├── context/
-        │   ├── AuthContext.jsx
-        │   └── ReadingListContext.jsx
-        ├── pages/
-        │   ├── BookDetail.jsx
-        │   ├── HomePage.jsx
-        │   ├── LoginPage.jsx
-        │   ├── ReadingListPage.jsx
-        │   ├── RegisterPage.jsx
-        │   └── SpaceBookingPage.jsx
-        ├── App.jsx
-        ├── index.css
-        └── main.jsx
+│   └── .env.example
+│
+├── client/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── contexts/
+│   │   ├── hooks/
+│   │   ├── pages/
+│   │   ├── App.jsx
+│   │   ├── index.css
+│   │   └── main.jsx
+│   │
+│   ├── package.json
+│   └── .env
+│
+└── README.md
 ```
 
-Prisma Client is generated under `api/src/generated/prisma/`. Generated
-output and installed dependencies are not committed. The Vite production
-build is generated in `client/dist/` and is also excluded from version
-control. Local environment files are not committed.
+The generated Prisma client is maintained under `api/src/generated/prisma` and should be regenerated from the schema when required.
 
-## 6. Database Design
+---
 
-The current relational database contains three models and one enum:
+## 8. Database Design
 
--   `User`
--   `Genre`
--   `Book`
--   `Role`
+The system uses PostgreSQL as its relational database.
 
-### Entity relationship diagram
+The Prisma schema defines six primary models and three enumerations.
 
-``` mermaid
+### 8.1 User
+
+Stores information about registered users.
+
+Main fields:
+
+- `id`
+- `name`
+- `email`
+- `passwordHash`
+- `role`
+- `createdAt`
+- `updatedAt`
+
+Relationships:
+
+- A user can have multiple borrowing requests.
+- A user can have multiple study-space bookings.
+
+Email addresses are unique.
+
+### 8.2 Genre
+
+Stores book categories.
+
+Main fields:
+
+- `id`
+- `name`
+- `slug`
+- `createdAt`
+- `updatedAt`
+
+Relationships:
+
+- A genre can contain multiple books.
+
+Both genre names and slugs are unique.
+
+### 8.3 Book
+
+Stores library catalogue records.
+
+Main fields:
+
+- `id`
+- `title`
+- `author`
+- `isbn`
+- `totalCopies`
+- `availableCopies`
+- `genreId`
+- `createdAt`
+- `updatedAt`
+
+Relationships:
+
+- Each book belongs to one genre.
+- A book can have multiple borrowing requests.
+
+ISBN is unique.
+
+### 8.4 BorrowRequest
+
+Stores borrowing requests and their lifecycle information.
+
+Main fields:
+
+- `id`
+- `userId`
+- `bookId`
+- `bookTitle`
+- `bookAuthor`
+- `status`
+- `requestDate`
+- `borrowedAt`
+- `dueDate`
+- `returnDate`
+- `fineAmount`
+- `createdAt`
+- `updatedAt`
+
+The title and author are stored as snapshots when a request is created.
+
+This preserves the historical book information associated with a borrowing request.
+
+Relationships:
+
+- Each borrowing request belongs to one user.
+- Each borrowing request references one book.
+
+### 8.5 Space
+
+Stores library study-space information.
+
+Main fields:
+
+- `id`
+- `name`
+- `description`
+- `capacity`
+- `isActive`
+- `createdAt`
+- `updatedAt`
+
+Relationships:
+
+- A space can have multiple bookings.
+
+Space names are unique.
+
+### 8.6 Booking
+
+Stores study-space reservations.
+
+Main fields:
+
+- `id`
+- `userId`
+- `spaceId`
+- `date`
+- `startTime`
+- `endTime`
+- `status`
+- `createdAt`
+- `updatedAt`
+
+Relationships:
+
+- Each booking belongs to one user.
+- Each booking references one space.
+
+### 8.7 Enumerations
+
+**Role**
+
+```text
+PATRON
+LIBRARIAN
+```
+
+**BorrowStatus**
+
+```text
+REQUESTED
+APPROVED
+BORROWED
+RETURNED
+OVERDUE
+CANCELLED
+```
+
+**BookingStatus**
+
+```text
+CONFIRMED
+CANCELLED
+COMPLETED
+```
+
+### 8.8 Entity Relationship Diagram
+
+```mermaid
 erDiagram
-    Genre ||--o{ Book : categorizes
+    USER ||--o{ BORROW_REQUEST : submits
+    BOOK ||--o{ BORROW_REQUEST : requested_in
+    GENRE ||--o{ BOOK : categorizes
+    USER ||--o{ BOOKING : makes
+    SPACE ||--o{ BOOKING : receives
 
-    User {
+    USER {
         int id PK
         string name
         string email UK
         string passwordHash
-        Role role
-        datetime createdAt
-        datetime updatedAt
+        enum role
     }
 
-    Genre {
+    GENRE {
         int id PK
         string name UK
         string slug UK
-        datetime createdAt
-        datetime updatedAt
     }
 
-    Book {
+    BOOK {
         int id PK
         string title
         string author
@@ -400,1178 +541,1054 @@ erDiagram
         int totalCopies
         int availableCopies
         int genreId FK
-        datetime createdAt
-        datetime updatedAt
+    }
+
+    BORROW_REQUEST {
+        int id PK
+        int userId FK
+        int bookId FK
+        string bookTitle
+        string bookAuthor
+        enum status
+        datetime requestDate
+        datetime borrowedAt
+        datetime dueDate
+        datetime returnDate
+        decimal fineAmount
+    }
+
+    SPACE {
+        int id PK
+        string name UK
+        string description
+        int capacity
+        boolean isActive
+    }
+
+    BOOKING {
+        int id PK
+        int userId FK
+        int spaceId FK
+        date date
+        time startTime
+        time endTime
+        enum status
     }
 ```
 
-### User model
+### 8.9 Database Constraints and Indexes
 
-  -----------------------------------------------------------------------
-  Field                   Type                    Description
-  ----------------------- ----------------------- -----------------------
-  `id`                    `Int`                   Auto-incrementing
-                                                  primary key
+The database enforces uniqueness for:
 
-  `name`                  `String`                User's name
+- User email.
+- Genre name.
+- Genre slug.
+- Book ISBN.
+- Space name.
 
-  `email`                 `String`                Unique email address
+Important indexes include:
 
-  `passwordHash`          `String?`               Bcrypt password hash;
-                                                  nullable in current
-                                                  schema
+- `Book.genreId`
+- `BorrowRequest.userId, status`
+- `BorrowRequest.bookId, status`
+- `BorrowRequest.status, requestDate`
+- `Booking.userId, date`
+- `Booking.spaceId, date, status`
 
-  `role`                  `Role`                  User role; defaults to
-                                                  `PATRON`
+Foreign-key relationships use restrictive deletion behaviour where referenced borrowing and booking records must be preserved.
 
-  `createdAt`             `DateTime`              Creation timestamp
+---
 
-  `updatedAt`             `DateTime`              Last update timestamp
-  -----------------------------------------------------------------------
+## 9. Prerequisites
 
-`passwordHash` is nullable to accommodate existing records during the
-schema migration. The registration flow stores a hash for newly
-registered patrons.
+Before installing the project, ensure the following are available:
 
-### Genre model
+- Node.js.
+- npm.
+- Git.
+- PostgreSQL database access through Neon or another compatible PostgreSQL provider.
+- A code editor such as Visual Studio Code.
+- Postman or another API testing tool (optional).
 
-  Field         Type         Description
-  ------------- ------------ --------------------------------
-  `id`          `Int`        Auto-incrementing primary key
-  `name`        `String`     Unique genre name
-  `slug`        `String`     Unique URL-friendly identifier
-  `books`       `Book[]`     Related books
-  `createdAt`   `DateTime`   Creation timestamp
-  `updatedAt`   `DateTime`   Last update timestamp
+The backend and frontend are separate Node.js applications, each with its own dependencies.
 
-### Book model
+---
 
-  Field               Type         Description
-  ------------------- ------------ -------------------------------
-  `id`                `Int`        Auto-incrementing primary key
-  `title`             `String`     Book title
-  `author`            `String`     Author
-  `isbn`              `String`     Unique ISBN
-  `totalCopies`       `Int`        Total copies owned
-  `availableCopies`   `Int`        Copies recorded as available
-  `genreId`           `Int`        Foreign key to `Genre`
-  `genre`             `Genre`      Related genre
-  `createdAt`         `DateTime`   Creation timestamp
-  `updatedAt`         `DateTime`   Last update timestamp
+## 10. Installation and Setup
 
-### Role enum
+### 10.1 Clone the Repository
 
-``` prisma
-enum Role {
-  PATRON
-  LIBRARIAN
-}
-```
-
-New users default to `PATRON`. The seed script creates or updates the
-configured librarian account with the `LIBRARIAN` role.
-
-### Relationships and constraints
-
-A genre can contain many books, while each book belongs to one required
-genre:
-
-``` text
-Genre (1) ──────────── (Many) Book
-```
-
-`Book.genreId` references `Genre.id`. The `User` model is currently
-independent; borrowing records and user-to-book relationships have not
-yet been implemented.
-
-  -----------------------------------------------------------------------
-  Constraint                          Purpose
-  ----------------------------------- -----------------------------------
-  Primary keys                        Uniquely identify records
-
-  Unique user email                   Prevents duplicate accounts
-
-  Unique genre name and slug          Prevents duplicate genre
-                                      identifiers
-
-  Unique book ISBN                    Prevents duplicate ISBNs
-
-  Book-to-Genre foreign key           Ensures each book references an
-                                      existing genre
-
-  `@@index([genreId])`                Supports genre filtering
-
-  `onDelete: Restrict`                Prevents deleting a genre that
-                                      still has books
-
-  `onUpdate: Cascade`                 Propagates changes to the
-                                      referenced genre identifier
-
-  Default role                        Assigns `PATRON` when no role is
-                                      supplied
-  -----------------------------------------------------------------------
-
-## 7. Getting Started
-
-### Prerequisites
-
-| Tool | Requirement |
-|---|---|
-| Node.js | 24.x recommended; developed with v24.22.2 |
-| npm | 11.x used during development |
-| Git | Required to clone the repository |
-| Neon account | Hosted PostgreSQL database for the API |
-| Postman | Recommended for API testing |
-| Modern browser | For running the React catalogue |
-
-### 1. Clone the repository
-
-```powershell
+```bash
 git clone https://github.com/llavvy-design/library-management-system.git
+```
+
+Navigate into the project:
+
+```bash
 cd library-management-system
 ```
 
-### 2. Install backend dependencies
+### 10.2 Install Backend Dependencies
 
-Run from the repository root:
-
-```powershell
+```bash
 cd api
-npm.cmd install
+npm install
 ```
 
-On Windows PowerShell, use `npm.cmd` and `npx.cmd` if execution policy
-blocks the `.ps1` wrappers.
+### 10.3 Install Frontend Dependencies
 
-### 3. Configure the backend environment
+Open another terminal at the repository root:
 
-Run from `api/`:
+```bash
+cd client
+npm install
+```
+
+### 10.4 Configure Environment Variables
+
+Create the backend `.env` file using `.env.example` as a starting point.
+
+```bash
+cp .env.example .env
+```
+
+On Windows PowerShell, use:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Configure the database URLs, JWT secret, and librarian seed values in
-`api/.env`. See [Environment Configuration](#8-environment-configuration).
-Never commit this file or share its secret values.
+Configure the required variables as described in the next section.
 
-### 4. Set up the database and Prisma Client
+---
 
-Run from `api/`:
+## 11. Environment Configuration
 
-```powershell
-npx.cmd prisma validate
-npx.cmd prisma migrate deploy
-npx.cmd prisma generate
-npx.cmd prisma db seed
+### 11.1 Backend Environment Variables
+
+The backend uses environment variables for database connectivity and initial librarian configuration.
+
+Add the following to `api/.env`:
+
+```env
+DATABASE_URL="your-neon-pooled-connection-string"
+DATABASE_URL_UNPOOLED="your-neon-unpooled-connection-string"
+
+LIBRARIAN_NAME="Library Administrator"
+LIBRARIAN_EMAIL="librarian@example.com"
+LIBRARIAN_PASSWORD="your-secure-password"
 ```
 
-Use the intended development database when applying migrations or
-seeding. See [Database Setup](#9-database-setup) for details.
-
-### 5. Install frontend dependencies
-
-Open a second terminal and run from the repository root:
-
-```powershell
-cd client
-npm.cmd install
-```
-
-### 6. Configure the frontend environment
-
-Create `client/.env` containing the API base URL:
-
-```dotenv
-VITE_API_URL=http://localhost:3000
-```
-
-This frontend variable is used by Axios. Vite exposes `VITE_` variables
-in client-side code, so put only non-secret configuration here. Never put
-database credentials, JWT signing secrets, or librarian passwords in
-`client/.env`.
-
-### 7. Start both applications
-
-Start the API in one terminal from `api/`:
-
-```powershell
-npm.cmd run start:dev
-```
-
-Start the frontend in a second terminal from `client/`:
-
-```powershell
-npm.cmd run dev
-```
-
-Open the frontend at `http://localhost:5173/`. The API is available at
-`http://localhost:3000/`.
-
-## 8. Environment Configuration
-
-The backend and frontend use separate local environment files. Neither
-file should be committed.
-
-### Backend: `api/.env`
+Variable descriptions:
 
 | Variable | Purpose |
 |---|---|
-| `DATABASE_URL` | Pooled Neon connection used by the running NestJS application |
-| `DATABASE_URL_UNPOOLED` | Direct Neon connection used by Prisma CLI operations |
-| `JWT_SECRET` | Secret used to sign and verify JWTs |
-| `LIBRARIAN_NAME` | Name for the seeded librarian |
-| `LIBRARIAN_EMAIL` | Email for the seeded librarian |
-| `LIBRARIAN_PASSWORD` | Initial password for the seeded librarian |
+| `DATABASE_URL` | Application and seed database connection |
+| `DATABASE_URL_UNPOOLED` | Direct database connection used for Prisma migrations |
+| `LIBRARIAN_NAME` | Name of the initial librarian |
+| `LIBRARIAN_EMAIL` | Email address of the initial librarian |
+| `LIBRARIAN_PASSWORD` | Initial librarian password |
 
-Example structure (replace every placeholder with values from your own
-environment):
+The seed script requires all three librarian variables.
 
-```dotenv
-DATABASE_URL="postgresql://USER:PASSWORD@HOST/DBNAME?sslmode=require"
-DATABASE_URL_UNPOOLED="postgresql://USER:PASSWORD@HOST/DBNAME?sslmode=require"
-JWT_SECRET="replace-with-a-long-random-secret"
-LIBRARIAN_NAME="Library Administrator"
-LIBRARIAN_EMAIL="librarian@example.com"
-LIBRARIAN_PASSWORD="replace-with-a-strong-password"
-```
+The librarian password must contain between 8 and 72 UTF-8 bytes.
 
-These are examples, not working credentials.
+**Security:** Do not commit `.env` files or expose database credentials, passwords or authentication secrets in source control.
 
-### Frontend: `client/.env`
+### 11.2 Frontend Environment Variables
 
-```dotenv
+Create or update `client/.env`:
+
+```env
 VITE_API_URL=http://localhost:3000
 ```
 
-`VITE_API_URL` is the base URL used by the React application to call the
-NestJS API. Change it to the deployed API's public base URL when deploying
-the frontend. Because Vite exposes variables prefixed with `VITE_` to the
-browser, this file must contain no secrets.
+This tells the frontend where to find the backend API during local development.
 
-### Connection strings and librarian account
+---
 
-- `DATABASE_URL` should use the Neon pooled connection endpoint.
-- `DATABASE_URL_UNPOOLED` should use the direct connection endpoint.
-- The pooled hostname commonly contains `-pooler`.
-- The NestJS Prisma service reads the pooled URL.
-- Prisma CLI operations use the direct URL configured in `prisma7.config.ts`.
-- The seed script normalizes the configured librarian email and hashes the
-  configured password with bcrypt before storing it.
-- Use the configured librarian credentials to test protected book write
-  operations. Never place real credentials in this README, Git commits,
-  screenshots, or public messages.
+## 12. Database Setup and Migrations
 
-## 9. Database Setup
+The project uses Prisma 7 with a dedicated configuration file named `prisma7.config.ts`.
 
-Prisma configuration is stored in `api/prisma7.config.ts`; the schema is
-in `api/prisma/schema.prisma`.
+Run Prisma commands from the `api` directory.
 
-Run these commands from the `api/` directory.
+### 12.1 Generate Prisma Client
 
-### Validate the schema
-
-``` powershell
-npx.cmd prisma validate
+```bash
+npx prisma generate --config prisma7.config.ts
 ```
 
-### Apply committed migrations
+### 12.2 Apply Existing Migrations
 
-``` powershell
-npx.cmd prisma migrate deploy
+For an existing database that needs the committed migrations applied:
+
+```bash
+npx prisma migrate deploy --config prisma7.config.ts
 ```
 
-This applies the migration files in `api/prisma/migrations/` to the
-configured database.
+For development when creating a new migration after changing the schema:
 
-### Generate Prisma Client
-
-``` powershell
-npx.cmd prisma generate
+```bash
+npx prisma migrate dev --config prisma7.config.ts
 ```
 
-### Seed the database
+### 12.3 Migration History
 
-``` powershell
-npx.cmd prisma db seed
+The project currently contains three migrations:
+
+| Migration | Description |
+|---|---|
+| `20261113105220_init` | Initial users, genres, books and role enum |
+| `20261120195053_add_user_password_hash` | Added user password-hash storage |
+| `20261203144804_add_borrowing_and_bookings` | Added borrowing requests, study spaces, bookings and their status enums |
+
+Migrations are stored in:
+
+```text
+api/prisma/migrations/
 ```
 
-The seed script processes five genres, 21 catalogue books, and the
-environment-configured librarian account. Genre and book records use
-Prisma `upsert()` operations so repeated runs do not create duplicate
-seeded records. The librarian record is created or updated from the
-configured environment values.
+Avoid manually modifying an already-applied migration. Create a new migration when the database schema changes.
 
-### Check migration status
+---
 
-``` powershell
-npx.cmd prisma migrate status
+## 13. Database Seeding
+
+The project provides a seed script at:
+
+```text
+api/prisma/seed.ts
 ```
 
-### Create a development migration
+The seed script creates or updates:
 
-After changing `prisma/schema.prisma`:
+- One librarian account.
+- Five book genres.
+- Twenty-one sample books.
 
-``` powershell
-npx.cmd prisma migrate dev --name descriptive_migration_name
+The librarian account is configured through environment variables.
+
+The script hashes the librarian password with bcrypt before saving it.
+
+### Run the Seed Script
+
+From the `api` directory:
+
+```bash
+npx prisma db seed --config prisma7.config.ts
 ```
 
-Commit the generated migration directory with the corresponding schema
-changes.
+The Prisma configuration defines the seed command as:
 
-> Run migrations and seed commands only against the database environment
-> you intend to modify. Development work uses the configured Neon
-> development branch.
-
-## 10. Running the Applications
-
-Run commands from the `api/` directory. Ensure the environment variables
-are configured and the database is accessible.
-
-### Development mode
-
-``` powershell
-npm.cmd run start:dev
+```text
+tsx prisma/seed.ts
 ```
 
-The application runs in watch mode. The default local API address is:
+### Seeded Genres
 
-``` text
+1. African Literature
+2. Contemporary Fiction
+3. Fantasy
+4. Science Fiction
+5. Historical Fiction
+
+### Seeded Books
+
+The initial catalogue contains 21 sample books across the five genres.
+
+### Important Seeding Behaviour
+
+The script uses Prisma `upsert` operations.
+
+This means it creates records that do not exist and updates matching records based on:
+
+- Librarian email.
+- Genre slug.
+- Book ISBN.
+
+The librarian's name, password hash and role are updated when the seed runs.
+
+The seed script does not create patron accounts or study spaces.
+
+---
+
+## 14. Running the Application
+
+The frontend and backend must run simultaneously in separate terminals.
+
+### 14.1 Start the Backend
+
+Open a terminal:
+
+```bash
+cd api
+npm run start:dev
+```
+
+The NestJS application runs locally at:
+
+```text
 http://localhost:3000
 ```
 
-### Production build
+### 14.2 Start the Frontend
 
-``` powershell
-npm.cmd run build
+Open another terminal:
+
+```bash
+cd client
+npm run dev
 ```
 
-### Production mode
+Vite provides the local frontend URL:
 
-``` powershell
-npm.cmd run start:prod
+```text
+http://localhost:5173
 ```
 
-### Running the frontend
+Open that address in a browser.
 
-Open a separate terminal and run commands from `client/`.
+### 14.3 Production Build
 
-Development server:
+Backend:
 
-```powershell
-npm.cmd run dev
+```bash
+cd api
+npm run build
 ```
 
-The Vite development server is normally available at
-`http://localhost:5173/`. It calls the API URL configured in
-`client/.env` through `VITE_API_URL`.
+Frontend:
 
-### Frontend production build
-
-Run from `client/`:
-
-```powershell
-npm.cmd run build
+```bash
+cd client
+npm run build
 ```
 
-Vite writes the production assets to `client/dist/`. The generated
-`dist/` directory is not committed to Git. The frontend build compiles the
-React components and Tailwind CSS; it does not deploy the application.
+The frontend production build is generated in:
 
-## 11. API Reference
+```text
+client/dist/
+```
 
-All endpoints are relative to:
+---
 
-``` text
+## 15. API Documentation
+
+The backend exposes REST API endpoints through NestJS controllers.
+
+The default local API base URL is:
+
+```text
 http://localhost:3000
 ```
 
-### Endpoint summary
+### 15.1 Authentication Endpoints
 
-  ------------------------------------------------------------------------
-  Method            Endpoint           Description       Access
-  ----------------- ------------------ ----------------- -----------------
-  `POST`            `/auth/register`   Register a patron Public
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| POST | `/auth/register` | Public | Register a patron |
+| POST | `/auth/login` | Public | Authenticate a user |
 
-  `POST`            `/auth/login`      Log in and        Public
-                                       receive a JWT     
+#### Register
 
-  `GET`             `/books`           List, search,     Public
-                                       filter, and       
-                                       paginate books    
-
-  `GET`             `/books/:id`       Retrieve a book   Public
-
-  `POST`            `/books`           Create a book     Librarian
-
-  `PATCH`           `/books/:id`       Update a book     Librarian
-
-  `DELETE`          `/books/:id`       Delete a book     Librarian
-
-  `GET`             `/genres`          List genres       Public
-
-  `GET`             `/genres/:id`      Retrieve a genre  Public
-
-  `POST`            `/genres`          Create a genre    Public in current
-                                                         implementation
-
-  `PATCH`           `/genres/:id`      Update a genre    Public in current
-                                                         implementation
-
-  `DELETE`          `/genres/:id`      Delete a genre    Public in current
-                                                         implementation
-  ------------------------------------------------------------------------
-
-**Authorization note:** Book write operations are protected by JWT
-authentication and the `LIBRARIAN` role. Genre routes are not currently
-protected by these guards. Do not assume genre write operations require
-librarian authentication.
-
-### 11.1 Authentication
-
-#### Register a patron
-
-``` http
+```http
 POST /auth/register
 Content-Type: application/json
 ```
 
 Example request:
 
-``` json
+```json
 {
-  "name": "Alex Patron",
-  "email": "alex@example.com",
-  "password": "StrongPassword123"
+  "name": "Test Patron",
+  "email": "patron@example.com",
+  "password": "SecurePassword123"
 }
 ```
 
-A successful registration returns `201 Created` with safe user
-information and an access token. The password hash is not returned.
-Public registration creates a `PATRON` account; it does not allow the
-client to select the `LIBRARIAN` role.
+Validation:
 
-#### Log in
+- Name: 2–80 characters.
+- Email: valid email, maximum 254 characters.
+- Password: 8–72 characters.
 
-``` http
+Email addresses are normalized to lowercase.
+
+#### Login
+
+```http
 POST /auth/login
 Content-Type: application/json
 ```
 
 Example request:
 
-``` json
+```json
 {
-  "email": "alex@example.com",
-  "password": "StrongPassword123"
+  "email": "patron@example.com",
+  "password": "SecurePassword123"
 }
 ```
 
-A successful login returns `200 OK` and a token response containing
-`accessToken`, `tokenType` (`Bearer`), `expiresIn` (one hour), and safe
-user information.
+Successful authentication provides the authentication information used by protected endpoints.
 
-### 11.2 Books
+### 15.2 Book Endpoints
 
-#### List books
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| GET | `/books` | Public | Retrieve books |
+| GET | `/books/:id` | Public | Retrieve one book |
+| POST | `/books` | Librarian | Create a book |
+| PATCH | `/books/:id` | Librarian | Update a book |
+| DELETE | `/books/:id` | Librarian | Delete a book |
 
-``` http
+#### Retrieve Books
+
+```http
 GET /books
 ```
 
-Query parameters:
+Optional query parameters:
 
-  Parameter   Description
-  ----------- -------------------------------------------------
-  `search`    Case-insensitive search across title and author
-  `genreId`   Filter by genre ID
-  `page`      Page number; at least 1
-  `limit`     Page size; between 1 and 100
+| Parameter | Description |
+|---|---|
+| `search` | Search catalogue records |
+| `genreId` | Filter by genre |
+| `page` | Page number; defaults to 1 |
+| `limit` | Results per page; defaults to 10 and has a maximum of 100 |
 
-Examples:
+Example:
 
-``` http
-GET /books
-GET /books?page=1&limit=10
-GET /books?search=Chinua
-GET /books?genreId=1
-GET /books?genreId=1&search=Chinua&page=1&limit=5
+```http
+GET /books?search=Americanah&genreId=2&page=1&limit=10
 ```
 
-The response includes matching book records and pagination metadata.
-Book results include related genre information. Search applies to title
-and author, not every property of a book.
+#### Create a Book
 
-#### Retrieve a book
-
-``` http
-GET /books/1
-```
-
-#### Create a book
-
-Requires a librarian bearer token.
-
-``` http
+```http
 POST /books
-Authorization: Bearer <LIBRARIAN_ACCESS_TOKEN>
+Authorization: Bearer YOUR_ACCESS_TOKEN
 Content-Type: application/json
 ```
 
-Example body:
+Example request:
 
-``` json
+```json
 {
-  "title": "Example Library Book",
-  "author": "A. Writer",
-  "isbn": "9780000000000",
-  "totalCopies": 3,
+  "title": "New Library Book",
+  "author": "Example Author",
+  "isbn": "9781234567890",
+  "totalCopies": 5,
   "genreId": 1
 }
 ```
 
-On creation, `availableCopies` is initialized to `totalCopies`.
+#### Update a Book
 
-#### Update a book
-
-Requires a librarian bearer token.
-
-``` http
+```http
 PATCH /books/1
-Authorization: Bearer <LIBRARIAN_ACCESS_TOKEN>
+Authorization: Bearer YOUR_ACCESS_TOKEN
 Content-Type: application/json
 ```
 
-Example body:
+Example request:
 
-``` json
+```json
 {
-  "title": "Updated Library Book",
-  "totalCopies": 5
+  "totalCopies": 8
 }
 ```
 
-Only supplied fields are updated. When `totalCopies` changes, the
-current implementation synchronizes `availableCopies` to the new total.
-This is the current catalogue behavior; a future borrowing workflow will
-require more careful inventory transaction rules.
+#### Delete a Book
 
-#### Delete a book
-
-Requires a librarian bearer token.
-
-``` http
+```http
 DELETE /books/1
-Authorization: Bearer <LIBRARIAN_ACCESS_TOKEN>
+Authorization: Bearer YOUR_ACCESS_TOKEN
 ```
 
-### 11.3 Genres
+### 15.3 Genre Endpoints
 
-#### List genres
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/genres` | Retrieve genres |
+| GET | `/genres/:id` | Retrieve one genre |
+| POST | `/genres` | Create a genre |
+| PATCH | `/genres/:id` | Update a genre |
+| DELETE | `/genres/:id` | Delete a genre |
 
-``` http
-GET /genres
-```
+Example creation request:
 
-Genre responses include the number of associated books.
-
-#### Retrieve a genre
-
-``` http
-GET /genres/1
-```
-
-#### Create a genre
-
-``` http
-POST /genres
-Content-Type: application/json
-```
-
-Example body:
-
-``` json
+```json
 {
   "name": "Mystery",
   "slug": "mystery"
 }
 ```
 
-#### Update a genre
+**Current implementation note:** The genre controller does not currently apply JWT or librarian role guards. This should be addressed as part of the security improvements described later in this document.
 
-``` http
-PATCH /genres/1
+### 15.4 Borrowing Endpoints
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| POST | `/borrow-requests` | Authenticated | Submit a borrowing request |
+| GET | `/borrow-requests/mine` | Authenticated | Retrieve personal requests |
+| GET | `/admin/borrow-requests` | Librarian | Retrieve all requests |
+| PATCH | `/admin/borrow-requests/:id` | Librarian | Update request status |
+
+#### Create Borrowing Request
+
+```http
+POST /borrow-requests
+Authorization: Bearer YOUR_ACCESS_TOKEN
 Content-Type: application/json
 ```
 
-Example body:
+Example:
 
-``` json
+```json
 {
-  "name": "Mystery and Crime"
+  "bookId": 6
 }
 ```
 
-#### Delete a genre
+#### Retrieve Personal Borrowing Requests
 
-``` http
-DELETE /genres/1
+```http
+GET /borrow-requests/mine
+Authorization: Bearer YOUR_ACCESS_TOKEN
 ```
 
-A genre cannot be deleted while books still reference it. The API
-returns a conflict response in that situation.
+#### Retrieve All Borrowing Requests
 
-## 12. Authentication and Authorization
+```http
+GET /admin/borrow-requests
+Authorization: Bearer LIBRARIAN_ACCESS_TOKEN
+```
 
-The API uses JSON Web Tokens (JWT) and role-based access control.
+#### Update Borrowing Status
 
-### Registration and password storage
+```http
+PATCH /admin/borrow-requests/1
+Authorization: Bearer LIBRARIAN_ACCESS_TOKEN
+Content-Type: application/json
+```
 
-1.  A patron submits a name, email, and password.
-2.  The registration DTO validates and normalizes the input.
-3.  The password is hashed using bcrypt.
-4.  The user is stored with the `PATRON` role.
-5.  The response excludes the password hash.
+Example:
 
-The password validation flow enforces a minimum of 8 characters and a
-maximum of 72 characters.
+```json
+{
+  "status": "APPROVED"
+}
+```
+
+Valid statuses:
+
+```text
+REQUESTED
+APPROVED
+BORROWED
+RETURNED
+OVERDUE
+CANCELLED
+```
+
+The service enforces valid lifecycle transitions.
+
+### 15.5 Study Space Endpoints
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| GET | `/bookings/spaces` | Public | Retrieve public spaces |
+| GET | `/bookings/spaces/:id` | Public | Retrieve a space |
+| POST | `/bookings` | Authenticated | Create a booking |
+| GET | `/bookings/mine` | Authenticated | Retrieve personal bookings |
+| PATCH | `/bookings/:id/cancel` | Authenticated | Cancel a personal booking |
+
+#### Create a Booking
+
+```http
+POST /bookings
+Authorization: Bearer YOUR_ACCESS_TOKEN
+Content-Type: application/json
+```
+
+Example:
+
+```json
+{
+  "spaceId": 1,
+  "date": "2026-12-10",
+  "startTime": "09:00",
+  "endTime": "11:00"
+}
+```
+
+Validation:
+
+- Space ID must be a positive integer.
+- Date must use `YYYY-MM-DD`.
+- Start and end times must use 24-hour `HH:mm` format.
+
+#### Retrieve Personal Bookings
+
+```http
+GET /bookings/mine
+Authorization: Bearer YOUR_ACCESS_TOKEN
+```
+
+#### Cancel a Booking
+
+```http
+PATCH /bookings/1/cancel
+Authorization: Bearer YOUR_ACCESS_TOKEN
+```
+
+### 15.6 Librarian Booking and Space Endpoints
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| GET | `/admin/bookings` | Librarian | Retrieve all bookings |
+| PATCH | `/admin/bookings/:id/status` | Librarian | Update booking status |
+| POST | `/admin/spaces` | Librarian | Create a space |
+| GET | `/admin/spaces` | Librarian | Retrieve all spaces |
+| GET | `/admin/spaces/:id` | Librarian | Retrieve one space |
+| PATCH | `/admin/spaces/:id` | Librarian | Update a space |
+
+#### Create a Space
+
+```http
+POST /admin/spaces
+Authorization: Bearer LIBRARIAN_ACCESS_TOKEN
+Content-Type: application/json
+```
+
+Example:
+
+```json
+{
+  "name": "Main Study Room",
+  "description": "A shared study room for library patrons.",
+  "capacity": 30,
+  "isActive": true
+}
+```
+
+#### Update a Space
+
+```http
+PATCH /admin/spaces/1
+Authorization: Bearer LIBRARIAN_ACCESS_TOKEN
+Content-Type: application/json
+```
+
+Example:
+
+```json
+{
+  "capacity": 35,
+  "isActive": true
+}
+```
+
+#### Update Booking Status
+
+```http
+PATCH /admin/bookings/1/status
+Authorization: Bearer LIBRARIAN_ACCESS_TOKEN
+Content-Type: application/json
+```
+
+Example:
+
+```json
+{
+  "status": "COMPLETED"
+}
+```
+
+Valid booking statuses:
+
+```text
+CONFIRMED
+CANCELLED
+COMPLETED
+```
+
+---
+
+## 16. Authentication and Authorization
+
+The backend uses JWT-based authentication integrated through Passport.
+
+### Registration
+
+A new patron can register through the registration endpoint.
+
+Passwords are hashed with bcrypt before being stored.
 
 ### Login
 
-1.  The user submits an email and password.
-2.  The service looks up the normalized email.
-3.  bcrypt compares the submitted password with the stored hash.
-4.  If valid, the service signs a JWT.
-5.  The client sends the token in the `Authorization` header for
-    protected routes.
+A user provides their email and password. The backend verifies the credentials and issues authentication information.
 
-### JWT header
+### Protected Requests
 
-``` http
-Authorization: Bearer <ACCESS_TOKEN>
+Protected endpoints require an access token.
+
+The frontend sends the token using the HTTP Authorization header:
+
+```http
+Authorization: Bearer YOUR_ACCESS_TOKEN
 ```
 
-The JWT strategy verifies the token using `JWT_SECRET` and makes the
-authenticated user's ID, email, and role available to the request.
-Tokens expire after one hour in the current implementation; the user
-must log in again to obtain a new token after expiry.
+### Role-Based Authorization
 
-### Roles
+The backend uses:
 
--   `PATRON`: standard registered library user.
--   `LIBRARIAN`: user permitted to perform protected book write
-    operations.
+- `JwtAuthGuard` to authenticate users.
+- `RolesGuard` to enforce role requirements.
+- `Roles` decorator to specify permitted roles.
 
-The `@Roles()` decorator declares the required role. `RolesGuard` checks
-the authenticated user's role. Book creation, updating, and deletion use
-both `JwtAuthGuard` and `RolesGuard`.
+Librarian operations require the `LIBRARIAN` role where those guards are applied.
 
-### Expected access outcomes
+---
 
-  -----------------------------------------------------------------------
-  Request                             Expected result
-  ----------------------------------- -----------------------------------
-  Unauthenticated request to          `401 Unauthorized`
-  protected book write route          
+## 17. Book Borrowing Workflow
 
-  Patron token on librarian-only book `403 Forbidden`
-  write route                         
+The borrowing module manages the lifecycle of a book request.
 
-  Valid librarian token on protected  Authorized
-  book write route                    
+### Borrowing Status Lifecycle
 
-  Public book or genre read request   No JWT required
-  -----------------------------------------------------------------------
-
-## 13. Postman Collection
-
-An importable collection is included at:
-
-``` text
-docs/postman_collection.json
+```text
+REQUESTED
+    |
+    v
+APPROVED
+    |
+    v
+BORROWED
+    |
+    v
+RETURNED
 ```
 
-It contains requests for authentication and the book and genre
-endpoints.
+Additional transitions include:
 
-### Collection variables
+- `REQUESTED` → `CANCELLED`
+- `APPROVED` → `CANCELLED`
+- `BORROWED` → `OVERDUE`
+- `OVERDUE` → `RETURNED`
 
-  -----------------------------------------------------------------------
-  Variable                            Purpose
-  ----------------------------------- -----------------------------------
-  `baseUrl`                           API base URL; defaults to
-                                      `http://localhost:3000`
+`RETURNED` and `CANCELLED` are terminal statuses.
 
-  `accessToken`                       JWT saved by the authentication
-                                      request scripts
+### Workflow Explanation
 
-  `currentRole`                       Role associated with the most
-                                      recently authenticated user
-  -----------------------------------------------------------------------
+**Step 1: Request**
 
-The login and registration scripts save the returned token for use by
-protected book write requests.
+A patron selects a book and submits a borrowing request.
 
-### Import instructions
+The request is recorded with the initial status `REQUESTED`.
 
-1.  Start the API.
-2.  Open Postman and select **Import**.
-3.  Select `docs/postman_collection.json`.
-4.  Open the **Library Management System API** collection.
-5.  Confirm `baseUrl` points to your running API.
-6.  Register or log in to obtain a token.
-7.  Use the librarian credentials configured in your local environment
-    to test protected book write operations.
+The request also stores a snapshot of the book title and author.
 
-The collection documents current API behavior. Genre write routes are
-public in the current implementation.
+**Step 2: Approval**
 
-## 14. Validation and Error Handling
+A librarian reviews the request.
 
-The application configures a global NestJS `ValidationPipe` with
-transformation and whitelisting enabled. Request DTOs validate incoming
-data, and properties not declared in the DTO are not accepted as
-ordinary validated input.
+If approved, the system checks book availability and updates inventory.
 
-Validation is applied to book and genre create/update requests,
-authentication requests, and book query parameters.
+**Step 3: Issuing**
 
-### Common HTTP outcomes
+The librarian changes the status to `BORROWED`.
 
-  Condition                                         Typical status
-  ------------------------------------------- --------------------
-  Successful resource creation                       `201 Created`
-  Successful retrieval or update                          `200 OK`
-  Invalid DTO input                              `400 Bad Request`
-  Missing resource                                 `404 Not Found`
-  Invalid login credentials                     `401 Unauthorized`
-  Missing or invalid JWT on protected route     `401 Unauthorized`
-  Insufficient role                                `403 Forbidden`
-  Duplicate unique value                            `409 Conflict`
-  Deleting a genre that still has books             `409 Conflict`
+The system records the borrowing date and calculates the due date.
 
-The exact response body is generated by the relevant NestJS exception
-handling.
+The default borrowing period is 14 days.
 
-## 15. Testing and Verification
+**Step 4: Returning**
 
-The implementation has been built and manually exercised against the
-development database and local API.
+The librarian processes the return by changing the status to `RETURNED`.
 
-### Build and dependency audit
+The system records the return date, calculates any applicable fine and restores the available book copy.
 
-Backend build and audit (run from `api/`):
+**Step 5: Overdue Monitoring**
 
-```powershell
-npm.cmd run build
-npm.cmd audit
+The system refreshes overdue statuses during relevant borrowing retrieval operations.
+
+Transactions and conditional inventory updates help protect stock consistency during borrowing transitions.
+
+---
+
+## 18. Fine Calculation
+
+The borrowing module includes a fine calculator.
+
+The default rate is:
+
+```text
+KES 10 per overdue day
 ```
 
-Frontend production build (run from `client/`):
+The default borrowing period is:
 
-```powershell
-npm.cmd run build
+```text
+14 days
 ```
 
-The frontend production build was verified successfully with Vite 8.4.0:
-94 modules transformed and production CSS/JavaScript assets generated
-after the reading-list, authentication, and space-booking frontend work.
-The latest recorded backend dependency audit reported **0 vulnerabilities**
-at the time it was run. Audit results describe the dependency state at the
-time of the check; re-run audits after dependency changes.
+The fine is calculated using the overdue duration, with partial overdue days rounded up to a full day.
 
-### Manually verified API behavior
+Formula:
 
--   Listing genres and checking book counts.
--   Creating, retrieving, updating, and deleting genres.
--   Handling duplicate genre values.
--   Rejecting deletion of a genre that still contains books.
--   Listing books and checking pagination.
--   Searching by title/author and filtering by genre.
--   Combining search, genre filtering, and pagination.
--   Creating, retrieving, updating, and deleting books.
--   Initializing and synchronizing book copy counts.
--   Rejecting duplicate ISBN values and invalid inventory input.
--   Registering a patron and logging in.
--   Confirming password hashes are not returned.
--   Rejecting book write requests without a token.
--   Rejecting patron access to librarian-only book write routes.
--   Accepting librarian access to protected book write routes.
--   Correcting and verifying the seeded author name `Ngũgĩ wa Thiong'o`
-    for *Weep Not, Child*, *The River Between*, and *A Grain of Wheat*.
--   Loading the React catalogue from the live NestJS API and Neon database.
--   Debounced search by author and title, including the three Ngũgĩ books.
--   Filtering the catalogue by genre.
--   Navigating between catalogue pages using API-backed pagination.
--   Opening a dynamic book detail route and retrieving the selected book.
--   Displaying a friendly not-found state for a nonexistent book ID.
--   Building the React frontend for production with `npm.cmd run build`.
--   Adding a book to the reading list from the catalogue.
--   Preventing duplicate reading-list entries.
--   Removing an individual book and clearing the full reading list.
--   Updating the navigation-bar reading-list count.
--   Persisting and restoring the guest reading list after a browser refresh.
--   Registering a test patron through the React registration form.
--   Redirecting a newly registered user to the login page.
--   Logging in through the React login form and displaying the authenticated user's name.
--   Restoring the frontend authentication state after a browser refresh.
--   Signing out and confirming that the protected space-booking route redirects to login.
--   Opening the space-booking form while authenticated.
--   Accepting a valid booking form time range and rejecting an end time
-    earlier than or equal to the start time.
-
-The space-booking checks verify frontend form behavior only; no reservation
-was submitted to or stored by the backend.
-
-### Useful verification commands
-
-``` powershell
-npx.cmd prisma validate
-npx.cmd prisma migrate status
-npm.cmd run build
-npm.cmd audit
+```text
+Fine = Overdue Days × Daily Fine Rate
 ```
 
-The repository contains NestJS test files. Automated test coverage
-should be evaluated separately; the manual API verification above is not
-a claim that every automated test suite has been run.
+Example:
 
-## 16. Security Notes
+| Overdue duration | Fine |
+|---|---:|
+| Not overdue | KES 0 |
+| 1 day | KES 10 |
+| 3 days | KES 30 |
+| 7 days | KES 70 |
 
--   Store database connection strings and JWT secrets in `api/.env`.
--   Never commit `.env` files or expose their values.
--   Use `.env.example` as a template, not for real credentials.
--   Use a strong, private `JWT_SECRET`.
--   Passwords are stored as bcrypt hashes, not plaintext.
--   Public registration creates patrons; it does not provide a public
-    way to assign the librarian role.
--   Use the environment-configured librarian account for privileged book
-    operations.
--   Keep dependencies updated and review `npm audit` results.
--   Use the intended Neon development database when running development
-    migrations and seed commands.
--   Do not expose production credentials in Postman screenshots or
-    shared collections.
--   Treat every `VITE_` environment variable as public: Vite embeds
-    values used by the frontend into client-side assets. Only the API base
-    URL belongs in `client/.env`; never place secrets there.
--   The current frontend stores the JWT access token in browser
-    `localStorage`. This supports session restoration but should be
-    considered when evaluating the application's browser-side security
-    model.
--   `ProtectedRoute` is a frontend navigation control, not a security
-    boundary. Every protected backend operation must independently verify
-    the JWT and enforce the required authorization rules.
--   The current guest reading list is stored in browser `localStorage`;
-    it is not an account-backed or cross-device data store.
--   Keep the API's CORS configuration enabled for the frontend origin
-    during local development, and restrict allowed origins appropriately
-    when deploying.
+A loan returned on its due date does not incur a fine.
 
-A temporary npm dependency override for `effect` was added to address a
-reported transitive dependency vulnerability in the installed Prisma
-dependency tree. Review this override when a compatible upstream
-dependency update makes it unnecessary.
+The fine calculator also supports a configurable daily rate.
 
-## 17. Current Implementation Status
+Fine amounts are stored in the `BorrowRequest.fineAmount` field.
 
-| Area | Status |
+---
+
+## 19. Study Space Booking Workflow
+
+The booking module allows patrons to reserve library study spaces.
+
+### Patron Workflow
+
+1. Browse available spaces.
+2. Select a study space.
+3. Choose a reservation date.
+4. Select a start time and end time.
+5. Submit the reservation.
+6. View personal bookings.
+7. Cancel a reservation when needed.
+
+### Librarian Workflow
+
+1. Create library spaces.
+2. Define capacity and descriptions.
+3. Activate or deactivate spaces.
+4. View all bookings.
+5. Update booking statuses.
+
+### Booking Statuses
+
+| Status | Meaning |
 |---|---|
-| NestJS application foundation | Complete |
-| Prisma 7 and Neon integration | Complete |
-| Prisma schema and migrations | Complete |
-| Genre CRUD API | Complete |
-| Book CRUD API | Complete |
-| Book search by title and author | Complete |
-| Genre filtering in the API | Complete |
-| Book pagination in the API | Complete |
-| Book and genre DTO validation | Complete |
-| Global validation and CORS | Complete |
-| Patron registration and login API | Complete |
-| bcrypt password hashing | Complete |
-| JWT strategy and authentication guard | Complete |
-| Roles decorator and RolesGuard | Complete |
-| Librarian-only book write operations | Complete |
-| Environment-based librarian seeding | Complete |
-| Postman collection | Complete |
-| React application scaffold and Tailwind setup | Complete |
-| React catalogue and book detail routes | Complete and manually verified |
-| Reusable SearchBar, BookGrid, and BookCard components | Complete |
-| Debounced title and author search | Complete and manually verified |
-| Genre filter populated by the API | Complete and manually verified |
-| API-backed catalogue pagination | Complete and manually verified |
-| Dynamic book detail retrieval | Complete and manually verified |
-| Loading, skeleton, error, and empty states | Implemented |
-| ReadingListContext with `useReducer` | Complete and manually verified |
-| Add, remove, clear, and duplicate prevention for reading list | Complete and manually verified |
-| Guest reading-list persistence using `localStorage` | Complete and manually verified |
-| Reading-list page and Navbar count | Complete and manually verified |
-| AuthContext and frontend authentication state | Complete and manually verified |
-| Login and registration pages connected to API | Complete and manually verified |
-| JWT and user information persistence in browser | Complete and manually verified |
-| Logout and protected frontend route | Complete and manually verified |
-| Space-booking form and client-side validation | Complete and manually verified |
-| Frontend production build | Passed |
-| Backend build verification | Passed in prior verification |
-| Latest recorded backend npm audit | 0 vulnerabilities at time of audit |
-| Guest reading-list merge into an account after login | Planned |
-| Account-synchronized reading lists across devices | Planned |
-| Backend space-booking API and availability/conflict checks | Planned |
-| Booking records stored in the database | Planned |
-| Borrowing and returns workflow | Not yet implemented |
-| Optional catalogue sorting | Not yet implemented |
+| CONFIRMED | Booking is confirmed |
+| CANCELLED | Booking has been cancelled |
+| COMPLETED | Booking has been completed |
 
-### Completed catalogue frontend milestone
+Space availability and reservation operations are managed by the backend booking service.
 
-The patron-facing React application is implemented in `client/`. Its
-home page (`/`) coordinates the search and genre filter state, loads genre
-options from `GET /genres`, and passes the current filters to `BookGrid`.
-`BookGrid` requests paginated results from `GET /books` and renders each
-record through `BookCard`. Search input is debounced for 400 milliseconds
-before the parent updates the API query. The catalogue uses a page size
-of nine books and exposes previous/next controls when multiple pages are
-available.
+---
 
-Selecting **View book details** opens `/books/:id`. `BookDetail` reads the
-ID using `useParams()` and fetches the individual record from
-`GET /books/:id`. The page displays the book title, author, genre, ISBN,
-total copies, and available copies. Loading, skeleton, request error, and
-not-found states are provided.
+## 20. Testing and Quality Assurance
 
-The frontend catalogue was manually exercised against the local NestJS
-API and configured Neon development database. Search, genre filtering,
-pagination, valid detail routes, and the nonexistent-book error state
-were checked.
+The project uses automated backend tests and frontend quality checks.
 
-### Completed reading-list and authentication frontend milestone
+### 20.1 Backend Tests
 
-`ReadingListContext` provides reading-list state through React Context.
-Its reducer supports `ADD_BOOK`, `REMOVE_BOOK`, and `CLEAR_LIST`, and
-prevents duplicate book IDs. The guest reading list is stored in browser
-`localStorage` and restored when the application initializes. The
-`ReadingListPage` displays saved books and supports individual removal
-and clearing the list. The navigation bar displays the current count.
+Run the backend test suite:
 
-`AuthContext` manages the frontend authentication state, including the
-JWT access token, safe user information, login, and logout. The login and
-registration forms submit to the NestJS authentication endpoints. The
-frontend restores its stored authentication state after a refresh.
-`ProtectedRoute` redirects unauthenticated visitors away from the
-space-booking page to `/login`.
+```bash
+cd api
+npm test
+```
 
-The reading-list add, duplicate prevention, remove, clear, and refresh
-persistence flows were manually tested. Registration, login, authenticated
-navigation, logout, protected-route redirection, and authentication
-persistence after refresh were also manually tested.
+Run tests in watch mode:
 
-The reading list currently belongs to the browser's guest storage. Merging
-guest books into a user's account and synchronizing lists across devices
-are future enhancements.
+```bash
+npm run test:watch
+```
 
-### Completed space-booking frontend milestone
+Generate test coverage:
 
-`SpaceBookingPage` provides a protected form with predefined library
-spaces, booking date, start time, and end time. The form validates required
-fields and rejects a time range where the end time is not later than the
-start time. Valid and invalid form submissions were manually checked.
+```bash
+npm run test:cov
+```
 
-This is currently a frontend-only demonstration. The form does not create
-a reservation, check live space availability, detect booking conflicts
-against stored records, or save bookings in the database. Those operations
-require a future backend booking feature.
+Run end-to-end tests:
 
-### Assignment scope completed
+```bash
+npm run test:e2e
+```
 
-The completed work includes:
+### 20.2 Backend Linting
 
-- Genre and book CRUD APIs.
-- Catalogue search, filtering, and pagination.
-- DTO validation.
-- Patron registration and login.
-- bcrypt password hashing and JWT authentication.
-- Librarian role authorization for book create/update/delete.
-- Postman collection documenting the API endpoints.
-- React catalogue, reusable book cards, debounced search, genre filter,
-  pagination, and dynamic book detail pages.
-- React Context and reducer-based reading-list management with browser
-  persistence.
-- Frontend login, registration, logout, and protected-route behavior.
-- A validated frontend space-booking form.
+```bash
+cd api
+npm run lint
+```
 
-The guest-to-account reading-list merge, backend booking operations,
-borrowing and returns, optional profile and login rate-limiting features,
-and optional catalogue sorting are not included in the current
-implementation.
+### 20.3 Frontend Linting
 
-## 18. Planned Development
+```bash
+cd client
+npm run lint
+```
 
-The following are future development items, not completed features.
+### 20.4 Production Builds
 
-### Borrowing and returns
+Backend:
 
-- Create borrowing records.
-- Associate a borrowing record with a patron and a book.
-- Track borrowing dates and due dates.
-- Process book returns.
-- Update inventory safely when books are borrowed and returned.
-- Prevent borrowing when no copies are available.
-- Identify overdue loans.
+```bash
+cd api
+npm run build
+```
 
-### User features
+Frontend:
 
-- User profile endpoint.
-- Account management.
-- Patron-facing borrowing history and current-loan views after the
-  borrowing module exists.
-- Merge a guest's browser-persisted reading list into their account after
-  login, preserving existing account entries and preventing duplicates.
-- Store reading lists against user accounts through a backend API so they
-  can be retrieved across browsers and devices.
-- Additional account and permission workflows.
+```bash
+cd client
+npm run build
+```
 
-### Library space booking
+### 20.5 Verified Project Checks
 
-- Design and implement backend endpoints for creating and retrieving
-  space bookings.
-- Persist booking records in the database.
-- Validate booking dates and time ranges on the server.
-- Check space availability and prevent overlapping reservations.
-- Enforce authentication and authorization on booking endpoints.
-- Connect the existing React space-booking form to the booking API and
-  display server-side validation and availability results.
+At the time of the latest documented development checks:
 
-### Catalogue enhancements
+- Backend automated tests: 45 tests passed across 10 test files.
+- Backend production build: passed.
+- Frontend linting: passed.
+- Frontend production build: passed.
 
-- Optional sort control by book title or author.
-- Further accessibility and usability refinements.
+These results describe the checks performed during development and should be rerun after subsequent code changes.
 
-### Further engineering improvements
+### 20.6 Manual Verification
 
-- Add automated integration and end-to-end tests for the API and frontend.
-- Add API documentation, such as an OpenAPI/Swagger specification.
-- Consider login rate limiting.
-- Add structured logging and production monitoring.
-- Review inventory update rules when transactional borrowing workflows
-  are introduced.
-- Configure production deployment for the frontend and backend.
+The following workflows have been manually exercised during development:
 
-## 19. Design Decisions
+- User authentication.
+- Book catalogue access.
+- Borrowing request creation.
+- Librarian approval.
+- Book issuing.
+- Book return and inventory restoration.
+- Fine calculation scenarios.
+- Study-space browsing.
+- Booking creation and cancellation.
+- Frontend integration with backend APIs.
 
-### Why use a relational database?
+---
 
-A library catalogue contains structured entities with clear
-relationships. PostgreSQL provides primary keys, unique constraints,
-foreign keys, and transactions that help preserve data integrity.
+## 21. Security Considerations
 
-### Why separate Genre and Book?
+The project incorporates several security-related measures.
 
-A genre can classify many books. Storing the genre once and referencing
-it through `genreId` avoids repeating genre names in every book record.
+### Implemented Measures
 
-### Why use a Role enum?
+- Password hashing with bcrypt.
+- JWT-based authentication.
+- Role-based authorization on protected librarian routes.
+- Request validation through class-validator.
+- Input transformation through class-transformer.
+- Global NestJS ValidationPipe with whitelist and transformation.
+- Environment-based database configuration.
+- Database constraints and foreign keys.
+- Transactional inventory updates in borrowing workflows.
 
-The `Role` enum restricts role values to `PATRON` and `LIBRARIAN`,
-giving the application a consistent basis for role checks.
+### Security Improvements to Address
 
-### Why use Prisma?
+The following items should be reviewed before a production deployment:
 
-Prisma provides schema-based data modelling, generated TypeScript types,
-migration tooling, and a structured way for NestJS services to access
-PostgreSQL.
+1. Apply appropriate authentication and librarian authorization guards to genre creation, updating and deletion.
+2. Review all administrative endpoints to ensure that authorization is consistently applied.
+3. Ensure production secrets are stored in a secure environment rather than source control.
+4. Review CORS origins and restrict them to trusted frontend deployments.
+5. Review password, JWT and session-related configuration for production requirements.
+6. Consider rate limiting for authentication endpoints.
+7. Review error responses to ensure sensitive implementation details are not exposed.
+8. Validate booking business rules and concurrent reservation scenarios thoroughly.
 
-### Why use a Neon driver adapter?
+The presence of authentication and validation mechanisms does not, by itself, establish that the entire application has undergone a formal security audit.
 
-The PrismaNeon adapter connects Prisma Client to the hosted Neon
-PostgreSQL database. The application uses the pooled connection for
-runtime database access, while Prisma CLI operations use the direct
-connection configured for migrations.
+---
 
-### Why separate controllers and services?
+## 22. Current Implementation Status
 
-Controllers focus on HTTP concerns, while services contain application
-logic and database operations. This separation makes features easier to
-maintain and test.
+The following table summarizes the implemented project areas.
 
-### Why hash passwords?
+| Module | Status |
+|---|---|
+| Authentication and registration | Implemented |
+| JWT authentication | Implemented |
+| Role-based access | Implemented on guarded routes |
+| Book catalogue | Implemented |
+| Book management | Implemented |
+| Genre management | Implemented; authorization improvement outstanding |
+| Borrowing requests | Implemented |
+| Librarian borrowing management | Implemented |
+| Book issuing and returns | Implemented |
+| Inventory tracking | Implemented |
+| Overdue monitoring | Implemented |
+| Fine calculation | Implemented |
+| Study-space catalogue | Implemented |
+| Patron space reservations | Implemented |
+| Librarian space management | Implemented |
+| Librarian booking management | Implemented |
+| Frontend/backend integration | Implemented |
+| Automated backend testing | Implemented |
+| Production builds | Verified during development |
 
-Passwords should not be stored as plaintext. The authentication service
-uses bcrypt to store password hashes and compare submitted passwords
-during login.
+---
 
-### Why protect book write operations?
+## 23. Known Limitations and Future Improvements
 
-Creating, updating, and deleting catalogue records are librarian
-responsibilities in the current authorization model. JWT authentication
-establishes the caller's identity, and the RolesGuard checks whether the
-caller has the required role.
+Potential future enhancements include:
+
+- Strengthening authorization consistency across all administrative modules.
+- Adding more comprehensive booking conflict and concurrency tests.
+- Implementing email notifications for borrowing requests, approvals, due dates and overdue loans.
+- Adding richer librarian reporting and analytics.
+- Supporting advanced catalogue filters.
+- Introducing book reviews and ratings.
+- Adding reservation reminders.
+- Improving audit logging for administrative actions.
+- Adding deployment-specific configuration and monitoring.
+- Expanding automated frontend and end-to-end test coverage.
 
 
-### Why use a separate React frontend?
+---
 
-The client and API are separate applications with clear responsibilities.
-React renders the patron-facing interface, React Router manages browser
-navigation, and Axios communicates with the NestJS API. This separation
-allows the frontend and backend to be developed and deployed independently.
+## 24. Design Approach
 
-### Why debounce search?
+The frontend uses a warm, library-inspired visual identity.
 
-The search input waits for a 400-millisecond pause before reporting a new
-query to the page. This avoids sending a request for every individual
-keystroke. The previous timer is cleaned up when the query changes.
+The interface is designed around the concept of a welcoming digital reading environment, with:
 
-### Why keep catalogue state in HomePage?
+- Warm cream backgrounds.
+- Sage-green accents.
+- Muted orange highlights.
+- Readable typography.
+- Clear navigation.
+- Responsive layouts.
+- Distinct patron and librarian experiences.
 
-The search input and book grid both depend on the selected search term.
-The genre selector and book grid both depend on the selected genre.
-`HomePage` is their shared parent, so it holds the shared state and passes
-values and callbacks to the child components. This follows React's
-"lifting state up" composition pattern.
+The design aims to make library services approachable while maintaining clear information hierarchy and functional usability.
 
-### Why use the API for filtering and pagination?
+---
 
-The backend already implements case-insensitive title/author search,
-genre filtering, and paginated Prisma queries. The frontend passes those
-filters as query parameters and renders the response data and metadata,
-keeping one source of truth for catalogue results.
+## 25. Author and Repository
 
-## 20. Learning Resources
+**Project:** Library Management System
 
--   [NestJS Documentation](https://docs.nestjs.com/)
--   [NestJS Modules](https://docs.nestjs.com/modules)
--   [NestJS Controllers](https://docs.nestjs.com/controllers)
--   [NestJS Providers](https://docs.nestjs.com/providers)
--   [NestJS
-    Authentication](https://docs.nestjs.com/security/authentication)
--   [Prisma Documentation](https://www.prisma.io/docs)
--   [Prisma Schema
-    Reference](https://www.prisma.io/docs/orm/reference/prisma-schema-reference)
--   [Prisma Migrate](https://www.prisma.io/docs/orm/prisma-migrate)
--   [Prisma
-    Seeding](https://www.prisma.io/docs/orm/prisma-migrate/workflows/seeding)
--   [PostgreSQL Documentation](https://www.postgresql.org/docs/)
--   [Neon Documentation](https://neon.com/docs)
--   [Node.js Documentation](https://nodejs.org/docs/)
--   [TypeScript Documentation](https://www.typescriptlang.org/docs/)
--   [Postman Learning Center](https://learning.postman.com/)
--   [React Documentation](https://react.dev/)
--   [Vite Documentation](https://vite.dev/)
--   [Tailwind CSS Documentation](https://tailwindcss.com/docs)
--   [React Router Documentation](https://reactrouter.com/)
--   [Axios Documentation](https://axios-http.com/docs/intro)
+**Repository:** https://github.com/llavvy-design/library-management-system
 
-## 21. Author and Repository
+**Developer:** Lavine Lornah
 
-**Author:** Lavine Lornah
+**Repository structure:** Separate React frontend and NestJS backend applications.
 
-**Repository:**
-[library-management-system](https://github.com/llavvy-design/library-management-system)
-
-**Project focus:** Full Stack Software Engineering, backend development,
-REST API design, relational database modelling, authentication and
-authorization.
-
-**Development approach:** Incremental implementation, modular
-architecture, documented design decisions, version-controlled database
-migrations, reproducible database seeding, and manual API verification.
-
-------------------------------------------------------------------------
+---
