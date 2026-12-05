@@ -10,6 +10,7 @@ import ReadingListPage from './pages/ReadingListPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import SpaceBookingPage from './pages/SpaceBookingPage'
+import BookingCalendarPage from './pages/BookingCalendarPage'
 import MyBorrowingPage from './pages/MyBorrowingPage'
 import AdminBorrowRequestsPage from './pages/AdminBorrowRequestsPage'
 
@@ -33,8 +34,17 @@ function App() {
           <Route
             path="/space-booking"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute requiredRole="PATRON">
                 <SpaceBookingPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/booking-calendar"
+            element={
+              <ProtectedRoute>
+                <BookingCalendarPage />
               </ProtectedRoute>
             }
           />

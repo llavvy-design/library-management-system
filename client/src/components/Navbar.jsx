@@ -60,6 +60,13 @@ function Navbar() {
 
           {isAuthenticated ? (
             <>
+              <NavLink
+                to="/booking-calendar"
+                className={navLinkClass}
+              >
+                Booking Calendar
+              </NavLink>
+
               {user?.role === 'LIBRARIAN' && (
                 <NavLink
                   to="/admin/borrow-requests"

@@ -26,7 +26,11 @@ export class BooksService {
     try {
       return await this.prisma.book.create({
         data: {
-          ...createBookDto,
+          title: createBookDto.title,
+          author: createBookDto.author,
+          isbn: createBookDto.isbn,
+          totalCopies: createBookDto.totalCopies,
+          genreId: createBookDto.genreId,
           availableCopies: createBookDto.totalCopies,
         },
         include: {
