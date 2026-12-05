@@ -1,4 +1,3 @@
-
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useReadingList } from '../hooks/useReadingList'
 import { useAuth } from '../hooks/useAuth'
@@ -30,7 +29,6 @@ function Navbar() {
             The Reading Room
             <span className="text-[#d99a70]">.</span>
           </span>
-
           <span className="block text-[10px] font-medium uppercase tracking-[0.2em] text-[#777d73]">
             Your personal library
           </span>
@@ -39,6 +37,10 @@ function Navbar() {
         <div className="flex flex-wrap items-center gap-4 sm:gap-6">
           <NavLink to="/" className={navLinkClass}>
             Explore Books
+          </NavLink>
+
+          <NavLink to="/learning-resources" className={navLinkClass}>
+            Learning Resources
           </NavLink>
 
           <NavLink
@@ -52,7 +54,6 @@ function Navbar() {
             }
           >
             <span>Reading List</span>
-
             <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[#526b55] px-1.5 text-xs font-bold text-white">
               {readingListCount}
             </span>
@@ -60,10 +61,7 @@ function Navbar() {
 
           {isAuthenticated ? (
             <>
-              <NavLink
-                to="/booking-calendar"
-                className={navLinkClass}
-              >
+              <NavLink to="/booking-calendar" className={navLinkClass}>
                 Booking Calendar
               </NavLink>
 
@@ -81,7 +79,6 @@ function Navbar() {
                   <NavLink to="/my-borrowing" className={navLinkClass}>
                     My Borrowing
                   </NavLink>
-
                   <NavLink to="/space-booking" className={navLinkClass}>
                     Book a Space
                   </NavLink>
@@ -108,7 +105,6 @@ function Navbar() {
               >
                 Sign in
               </Link>
-
               <Link
                 to="/register"
                 className="rounded-full bg-[#526b55] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#3f5843]"

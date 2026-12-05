@@ -1,4 +1,3 @@
-
 import { Routes, Route } from 'react-router-dom'
 
 import { AuthProvider } from './context/AuthContext'
@@ -13,6 +12,7 @@ import SpaceBookingPage from './pages/SpaceBookingPage'
 import BookingCalendarPage from './pages/BookingCalendarPage'
 import MyBorrowingPage from './pages/MyBorrowingPage'
 import AdminBorrowRequestsPage from './pages/AdminBorrowRequestsPage'
+import LearningResourcesPage from './pages/LearningResourcesPage'
 
 import ProtectedRoute from './components/ProtectedRoute'
 
@@ -26,6 +26,8 @@ function App() {
           <Route path="/books/:id" element={<BookDetail />} />
 
           <Route path="/reading-list" element={<ReadingListPage />} />
+
+          <Route path="/learning-resources" element={<LearningResourcesPage />} />
 
           <Route path="/login" element={<LoginPage />} />
 
