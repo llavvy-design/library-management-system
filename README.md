@@ -369,6 +369,8 @@ library-management-system/
 │   ├── package.json
 │   └── .env
 │
+└── CONTRIBUTIONS.md
+└── DEPLOYMENT.md
 └── README.md
 ```
 
