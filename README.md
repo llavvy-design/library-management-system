@@ -1,8 +1,10 @@
-# Library Management System
+# The Reading Room
 
-A full-stack Library Management System built with **React, NestJS, Prisma and PostgreSQL**. The application provides a digital platform for managing a library catalogue, user accounts, book borrowing requests, returns, overdue fines and study-space reservations.
+**An Inclusive Digital Library and Learning Resource Management Platform**
 
-The system supports two primary roles: **Patrons** and **Librarians**. Patrons can explore the catalogue, request books, monitor their borrowing activity and reserve library spaces. Librarians can manage books, oversee borrowing requests, process returns, manage library spaces and monitor reservations.
+The Reading Room is a full-stack digital library and learning resource platform built with **React, NestJS, Prisma and PostgreSQL**. It brings together book discovery, borrowing and return workflows, overdue-fine tracking, curated learning resources, and study-space reservations in one role-aware application. The project aligns with **United Nations Sustainable Development Goal 4 (Quality Education)** by supporting access to learning materials, digital learning resources and shared study facilities.
+
+The system supports two primary roles: **Patrons** and **Librarians**. Patrons can explore the catalogue, request books, monitor borrowing activity, save books to a reading list, access curated learning resources and reserve library spaces. Librarians can manage books, oversee borrowing requests, process returns, manage library spaces, monitor reservations and view operational insights.
 
 ---
 
@@ -32,7 +34,10 @@ The system supports two primary roles: **Patrons** and **Librarians**. Patrons c
 22. [Current Implementation Status](#22-current-implementation-status)
 23. [Known Limitations and Future Improvements](#23-known-limitations-and-future-improvements)
 24. [Design Approach](#24-design-approach)
-25. [Author and Repository](#25-author-and-repository)
+25. [Live Deployment](#25-live-deployment)
+26. [SDG Alignment](#26-sdg-alignment)
+27. [Screenshots](#27-screenshots)
+28. [Author and Repository](#28-author-and-repository)
 
 ---
 
@@ -125,7 +130,32 @@ Librarians can:
 - Default fine rate of KES 10 per overdue day.
 - Fine amounts recorded against borrowing requests.
 
-### 3.6 Study Space Booking
+### 3.6 Learning Resources Hub
+
+- Browse curated learning materials from trusted educational providers.
+- Explore resources across subject areas.
+- Search and filter the resource collection.
+- Save resources locally for later reference.
+- Follow links to official documentation, tutorials and open learning materials.
+
+### 3.7 Visual Weekly Study-Space Booking Calendar
+
+- View bookings in a Monday-to-Sunday weekly calendar.
+- Navigate between weeks and return to the current week.
+- Display booking blocks against a 24-hour time grid.
+- Show personal bookings to patrons and all bookings to librarians.
+- Allow librarians to filter bookings by study space and review patron details.
+- Support patron cancellation and librarian booking-status actions.
+- Display booking status visually and use Nairobi/East Africa time for the calendar.
+
+### 3.8 Librarian Dashboard and Insights
+
+- Summarize catalogue inventory and copy availability.
+- Show borrowing-request and study-space booking distributions.
+- Present most-requested book information and recorded fine totals.
+- Retain the librarian borrowing-management workflow alongside the overview.
+
+### 3.9 Study Space Booking
 
 Patrons can:
 
@@ -163,6 +193,7 @@ Main capabilities:
 - Monitor borrowing statuses and fines.
 - Browse study spaces.
 - Create and cancel personal bookings.
+- View personal reservations in the weekly booking calendar.
 
 ### Librarian
 
@@ -178,6 +209,8 @@ Main capabilities:
 - Monitor overdue loans.
 - Manage study spaces.
 - View and manage bookings.
+- Use the weekly calendar to inspect reservations and booking status.
+- Review operational summaries in the librarian dashboard.
 
 Role-based authorization is implemented in the backend using JWT authentication and NestJS guards for protected librarian operations.
 
@@ -1460,7 +1493,8 @@ npm run build
 
 At the time of the latest documented development checks:
 
-- Backend automated tests: 45 tests passed across 10 test files.
+- Backend unit tests: 45 tests passed across 10 test files in the recorded development run.
+- Backend e2e test: the configured e2e suite passed its root-route HTTP check; this is a limited health/HTTP check, not full end-to-end coverage of borrowing and booking workflows.
 - Backend production build: passed.
 - Frontend linting: passed.
 - Frontend production build: passed.
@@ -1539,7 +1573,12 @@ The following table summarizes the implemented project areas.
 | Patron space reservations | Implemented |
 | Librarian space management | Implemented |
 | Librarian booking management | Implemented |
+| Visual weekly study-space booking calendar | Implemented |
+| Curated learning resources hub | Implemented |
+| Librarian operational dashboard and insights | Implemented |
 | Frontend/backend integration | Implemented |
+| Live frontend deployment | Deployed on Vercel |
+| Live backend deployment | Deployed on Render |
 | Automated backend testing | Implemented |
 | Production builds | Verified during development |
 
@@ -1581,9 +1620,57 @@ The design aims to make library services approachable while maintaining clear in
 
 ---
 
-## 25. Author and Repository
+## 25. Live Deployment
 
-**Project:** Library Management System
+The application is deployed as two separate services.
+
+| Component | Hosting platform | Live URL |
+|---|---|---|
+| Frontend (React/Vite) | Vercel | https://the-reading-room-pi.vercel.app |
+| Backend (NestJS API) | Render | https://reading-room-api-u23p.onrender.com |
+
+The deployed frontend has been opened successfully in a browser. The backend root route returns the NestJS application response, and the deployed `/books` endpoint returns the paginated catalogue response. The learning resources page and authenticated patron/librarian navigation have also been checked.
+
+**Hosting note:** The backend currently uses a Render free instance. It may spin down after inactivity, so the first request after an idle period can take longer.
+
+For actual deployment configuration, environment-variable setup, build/start commands and deployment issues encountered, see [`DEPLOYMENT.md`](DEPLOYMENT.md). Do not place secret values in this repository.
+
+---
+
+## 26. SDG Alignment
+
+### United Nations Sustainable Development Goal 4: Quality Education
+
+The Reading Room aligns with **SDG 4 — Quality Education**, particularly the broader objective of supporting inclusive and equitable access to learning opportunities.
+
+The project contributes through:
+- **Access to learning materials:** the searchable library catalogue helps users discover books and educational reading materials.
+- **Access to digital learning resources:** the Learning Resources hub brings together curated links to documentation, tutorials, open textbooks and other learning materials.
+- **Access to shared learning environments:** study-space reservations and the weekly booking calendar help patrons make use of shared study facilities.
+- **Independent learning support:** reading lists and saved resources help users organize materials for continued study.
+
+The platform is a supporting digital service; it does not itself provide formal teaching, accreditation or guaranteed educational outcomes.
+
+---
+
+## 27. Screenshots
+
+Screenshots captured from the deployed application in `docs/screenshots/`.
+
+| Screenshot | File Name |
+|---|---|
+| Public home page and book discovery | `docs/screenshots/home-page.png` |
+| Learning Resources hub | `docs/screenshots/learning-resources.png` |
+| Patron weekly booking calendar | `docs/screenshots/patron-booking-calendar.png` |
+| Librarian weekly booking calendar | `docs/screenshots/librarian-booking-calendar.png` |
+| Librarian dashboard and insights | `docs/screenshots/librarian-dashboard.png` |
+| Borrowing management | `docs/screenshots/borrowing-management.png` |
+
+---
+
+## 28. Author and Repository
+
+**Project:** The Reading Room — Inclusive Digital Library and Learning Resource Management Platform
 
 **Repository:** https://github.com/llavvy-design/library-management-system
 
